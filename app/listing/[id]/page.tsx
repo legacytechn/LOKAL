@@ -216,6 +216,11 @@ function ListingPage() {
             <div className="mt-4 flex items-center justify-between rounded-xl border border-[#19f5c0]/40 bg-[#19f5c0]/10 px-4 py-3">
               <span>You pay upfront</span><span className="text-xl font-bold text-[#19f5c0]">{naira(total)}</span>
             </div>
+            <div className="mt-4 rounded-xl border border-amber-400/40 bg-amber-400/10 p-4 text-sm text-amber-100">
+              <p className="font-semibold">Stay safe</p>
+              <p className="mt-1 text-amber-100/80">Never pay any money before you have seen the home in person and met the agent. Abode NG will never ask you to pay through chat, and fees are only paid in person at signing. See something suspicious? Use Report this listing.</p>
+            </div>
+
             <p className="mt-3 text-xs text-white/50">Fees are set by the agent. Confirm all amounts before paying.</p>
           </div>
 

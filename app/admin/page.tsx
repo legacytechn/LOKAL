@@ -27,7 +27,7 @@ export default function Admin() {
 
     const [r, a, m] = await Promise.all([
       supabase.from("reports").select("id,reason,created_at,listing_id,listings(id,title,area,profiles!listings_agent_id_fkey(full_name)),reporter:profiles!reports_reporter_id_fkey(full_name)").order("created_at", { ascending: false }),
-      supabase.from("profiles").select("id,full_name,phone,is_verified,created_at").eq("role", "agent").order("created_at", { ascending: false }),
+      supabase.from("profiles").select("id,full_name,phone,is_verified,is_suspended,created_at").eq("role", "agent").order("created_at", { ascending: false }),
       supabase.from("contact_messages").select("*").order("created_at", { ascending: false }),
     ]);
     setErr([r.error, a.error, m.error].filter(Boolean).map((e: any) => e.message).join(" | "));
@@ -61,6 +61,7 @@ export default function Admin() {
   const dismiss = (id: string) => run(supabase.from("reports").delete().eq("id", id));
   const removeListing = (listingId: string) => window.confirm("Delete this listing for good?") && run(supabase.from("listings").delete().eq("id", listingId));
   const toggleVerify = (id: string, v: boolean) => run(supabase.from("profiles").update({ is_verified: !v }).eq("id", id));
+  const toggleSuspend = (id: string, v: boolean) => (v || window.confirm("Suspend this agent? All their listings will be hidden from the public.")) && run(supabase.from("profiles").update({ is_suspended: !v }).eq("id", id));
   const delMessage = (id: string) => run(supabase.from("contact_messages").delete().eq("id", id));
   const decide = async (r: any, status: "approved" | "rejected", reason?: string) => {
     if (status === "approved") {
@@ -149,6 +150,9 @@ export default function Admin() {
                 </div>
                 <button onClick={() => toggleVerify(a.id, a.is_verified)} className={`rounded-lg px-5 py-2 text-sm font-semibold ${a.is_verified ? "border border-white/15" : "bg-[#19f5c0] text-black"}`}>
                   {a.is_verified ? "Remove badge" : "Verify agent"}
+                </button>
+                <button onClick={() => toggleSuspend(a.id, a.is_suspended)} className={`rounded-lg px-5 py-2 text-sm font-semibold ${a.is_suspended ? "bg-red-500 text-white" : "border border-red-400/40 text-red-300"}`}>
+                  {a.is_suspended ? "Suspended: tap to restore" : "Suspend agent"}
                 </button>
               </div>
             )))}
