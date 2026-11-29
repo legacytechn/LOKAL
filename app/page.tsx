@@ -23,7 +23,9 @@ export default function Home() {
   const [tab, setTab] = useState<Tab>("login");
   const router = useRouter();
   const [role, setRole] = useState<Role>("user");
-  const [fullName, setFullName] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [surname, setSurname] = useState("");
+  const fullName = `${firstName.trim()} ${surname.trim()}`.trim();
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -51,17 +53,39 @@ export default function Home() {
         return;
       }
     } else {
-      const { error } = await supabase.auth.signUp({
-        email,
+      const pwOk = password.length >= 8 && /\d/.test(password) && /[A-Z]/.test(password);
+      if (!pwOk) {
+        setIsError(true);
+        setMessage("Your password is too weak. Use at least 8 characters, with one number and one uppercase letter.");
+        setLoading(false);
+        return;
+      }
+      const { data, error } = await supabase.auth.signUp({
+        email: email.trim(),
         password,
         options: { data: { full_name: fullName, phone, role } },
       });
-      setIsError(!!error);
-      if (!error) {
-        router.push(`/check-email?email=${encodeURIComponent(email)}`);
+      const taken = "This email is already registered. Try logging in, or reset your password.";
+      if (error) {
+        const m = error.message.toLowerCase();
+        setIsError(true);
+        setMessage(
+          error.code === "user_already_exists" || m.includes("already registered") ? taken
+          : error.code === "weak_password" || m.includes("password") ? "Your password is too weak. Use at least 8 characters, with one number and one uppercase letter."
+          : m.includes("rate limit") ? "Too many attempts right now. Please wait a few minutes and try again."
+          : error.message
+        );
+        setLoading(false);
         return;
       }
-      setMessage(error.message);
+      if (data.user && data.user.identities && data.user.identities.length === 0) {
+        setIsError(true);
+        setMessage(taken);
+        setLoading(false);
+        return;
+      }
+      router.push(`/check-email?email=${encodeURIComponent(email.trim())}`);
+      return;
     }
     setLoading(false);
   }
@@ -170,10 +194,10 @@ export default function Home() {
                       </button>
                     ))}
                   </div>
-                  <label className={wrap}>
-                    <User size={20} className="text-white/70" />
-                    <input className={input} placeholder="Full Name" value={fullName} onChange={(e) => setFullName(e.target.value)} required />
-                  </label>
+                  <div className="grid grid-cols-2 gap-3">
+                    <label className={wrap}><input className={input} placeholder="First name" value={firstName} onChange={(e) => setFirstName(e.target.value)} required /></label>
+                    <label className={wrap}><input className={input} placeholder="Surname" value={surname} onChange={(e) => setSurname(e.target.value)} required /></label>
+                  </div>
                 </>
               )}
 
@@ -191,11 +215,22 @@ export default function Home() {
 
               <label className={wrap}>
                 <Lock size={20} className="text-white/70" />
-                <input className={input} type={show ? "text" : "password"} placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} minLength={6} required />
+                <input className={input} type={show ? "text" : "password"} placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} minLength={tab === "register" ? 8 : undefined} required />
                 <button type="button" onClick={() => setShow(!show)} className="text-white/60">
                   {show ? <EyeOff size={20} /> : <Eye size={20} />}
                 </button>
               </label>
+              {tab === "register" && password.length > 0 && (
+                <ul className="space-y-1 pl-1 text-sm">
+                  {([
+                    [password.length >= 8, "At least 8 characters"],
+                    [/\d/.test(password), "One number"],
+                    [/[A-Z]/.test(password), "One uppercase letter"],
+                  ] as [boolean, string][]).map(([ok, t]) => (
+                    <li key={t} className={ok ? "text-[#19f5c0]" : "text-white/50"}>{ok ? "✓" : "○"} {t}</li>
+                  ))}
+                </ul>
+              )}
 
               {tab === "login" && (
                 <div className="text-right text-sm"><Link href="/forgot-password" className="text-[#19f5c0]">Forgot password?</Link></div>
