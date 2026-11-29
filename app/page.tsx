@@ -26,6 +26,7 @@ export default function Home() {
   const [firstName, setFirstName] = useState("");
   const [surname, setSurname] = useState("");
   const fullName = `${firstName.trim()} ${surname.trim()}`.trim();
+  const [agreed, setAgreed] = useState(false);
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -53,6 +54,12 @@ export default function Home() {
         return;
       }
     } else {
+      if (!agreed) {
+        setIsError(true);
+        setMessage("Please agree to the Terms of Service and Privacy Policy to continue.");
+        setLoading(false);
+        return;
+      }
       const pwOk = password.length >= 8 && /\d/.test(password) && /[A-Z]/.test(password);
       if (!pwOk) {
         setIsError(true);
@@ -63,7 +70,7 @@ export default function Home() {
       const { data, error } = await supabase.auth.signUp({
         email: email.trim(),
         password,
-        options: { data: { full_name: fullName, phone, role } },
+        options: { data: { full_name: fullName, phone, role, terms_accepted_at: new Date().toISOString() } },
       });
       const taken = "This email is already registered. Try logging in, or reset your password.";
       if (error) {
@@ -234,6 +241,12 @@ export default function Home() {
 
               {tab === "login" && (
                 <div className="text-right text-sm"><Link href="/forgot-password" className="text-[#19f5c0]">Forgot password?</Link></div>
+              )}
+              {tab === "register" && (
+                <label className="flex items-start gap-3 text-sm text-white/70">
+                  <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-1 h-4 w-4 accent-[#19f5c0]" />
+                  <span>I agree to the <Link href="/terms" target="_blank" className="text-[#19f5c0]">Terms of Service</Link> and <Link href="/privacy" target="_blank" className="text-[#19f5c0]">Privacy Policy</Link>.</span>
+                </label>
               )}
               <button
                 type="submit"
