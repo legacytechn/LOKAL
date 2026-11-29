@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Search, Heart, Check } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import Navbar from "@/components/Navbar";
@@ -17,8 +18,10 @@ const MIN = { rent: 500_000, sale: 5_000_000 };
 const MAX = { rent: 25_000_000, sale: 1_000_000_000_000 };
 
 export default function BrowsePage() {
+  const router = useRouter();
+  const [authReady, setAuthReady] = useState(false);
   const [type, setType] = useState<"rent" | "sale">("rent");
-  const [state, setState] = useState("Kaduna");
+  const [state, setState] = useState("");
   const [area, setArea] = useState("");
   const [maxBudget, setMaxBudget] = useState(25_000_000);
   const [beds, setBeds] = useState(0);
@@ -72,10 +75,11 @@ export default function BrowsePage() {
     (async () => {
       const supabase = createClient();
       const { data: a } = await supabase.auth.getUser();
-      if (!a.user) return;
+      if (!a.user) { setAuthReady(true); return; }
       setUserId(a.user.id);
       const { data } = await supabase.from("favorites").select("listing_id").eq("user_id", a.user.id);
       setFavs(new Set((data ?? []).map((f: any) => f.listing_id)));
+      setAuthReady(true);
     })();
   }, []);
 
@@ -84,7 +88,7 @@ export default function BrowsePage() {
   async function toggleFav(e: React.MouseEvent, id: string) {
     e.preventDefault();
     e.stopPropagation();
-    if (!userId) return setFavMsg("Log in to save homes.");
+    if (!userId) return router.push("/?tab=register");
     setFavMsg("");
     const supabase = createClient();
     const next = new Set(favs);
@@ -142,10 +146,13 @@ export default function BrowsePage() {
             </div>
 
             <p className={label}>Area</p>
-            <select className="w-full rounded-xl border border-white/10 bg-[#0d1a19] px-4 py-3 outline-none" value={state} onChange={(e) => { setState(e.target.value); setArea(""); }}>
+            <div className={state === "" ? "rounded-xl ring-2 ring-[#19f5c0]/60 animate-pulse" : ""}>
+              <select className="w-full rounded-xl border border-white/10 bg-[#0d1a19] px-4 py-3 outline-none" value={state} onChange={(e) => { setState(e.target.value); setArea(""); }}>
               <option value="">All states</option>
               {STATES.map((t) => <option key={t} value={t}>{t}</option>)}
             </select>
+            </div>
+            {state === "" && <p className="mt-1 text-xs text-[#19f5c0]">New: pick a state to see homes in other cities</p>}
             <select value={area} onChange={(e) => setArea(e.target.value)} className="w-full rounded-xl border border-white/10 bg-[#0d1a19] px-4 py-3 outline-none">
               <option value="">All areas</option>
               {(AREAS_BY_STATE[state] ?? []).map((a) => <option key={a} value={a}>{a}</option>)}
@@ -201,7 +208,7 @@ export default function BrowsePage() {
                 const photo = [...(l.listing_photos ?? [])].sort((a: any, b: any) => a.position - b.position)[0];
                 const total = Number(l.price_per_year) + Number(l.agent_fee) + Number(l.legal_fee) + Number(l.agreement_fee);
                 return (
-                  <Link key={l.id} href={`/listing/${l.id}`} className="overflow-hidden rounded-2xl border border-white/10 bg-[#0d1a19] transition hover:border-[#19f5c0]/50">
+                  <Link key={l.id} href={`/listing/${l.id}`} onClick={(e) => { if (authReady && !userId) { e.preventDefault(); router.push("/?tab=register"); } }} className="overflow-hidden rounded-2xl border border-white/10 bg-[#0d1a19] transition hover:border-[#19f5c0]/50">
                     <div className="relative h-48 bg-gradient-to-br from-[#0f4d44] to-[#0a1f2e]">
                       {photo && (
                         // eslint-disable-next-line @next/next/no-img-element

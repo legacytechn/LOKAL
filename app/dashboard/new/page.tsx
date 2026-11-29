@@ -32,6 +32,22 @@ export default function NewListing() {
     address_note: "", bedrooms: "", bathrooms: "", price: "", agent_fee: "", legal_fee: "", agreement_fee: "",
   });
   const [files, setFiles] = useState<File[]>([]);
+  const [video, setVideo] = useState<File | null>(null);
+
+  function pickVideo(list: FileList | null) {
+    const v = list?.[0];
+    if (!v) return;
+    if (v.size > 50 * 1024 * 1024) { setVideo(null); return setMsg("Video is too big. Maximum is 50 MB."); }
+    const el = document.createElement("video");
+    el.preload = "metadata";
+    el.onloadedmetadata = () => {
+      URL.revokeObjectURL(el.src);
+      if (el.duration > 61) { setVideo(null); setMsg("Video is too long. Maximum is 60 seconds."); }
+      else { setMsg(""); setVideo(v); }
+    };
+    el.onerror = () => { setVideo(null); setMsg("Could not read that video. Try an MP4."); };
+    el.src = URL.createObjectURL(v);
+  }
   const [msg, setMsg] = useState("");
   const [saving, setSaving] = useState(false);
 
@@ -93,6 +109,15 @@ export default function NewListing() {
       if (up.error) { setSaving(false); return setMsg("Photo upload failed: " + up.error.message); }
       const url = supabase.storage.from("listing-photos").getPublicUrl(path).data.publicUrl;
       await supabase.from("listing_photos").insert({ listing_id: listing.id, image_url: url, position: i });
+    }
+
+    if (video) {
+      const ext = video.name.split(".").pop()?.toLowerCase() || "mp4";
+      const vpath = `${auth.user.id}/${listing.id}/video-${Date.now()}.${ext}`;
+      const vu = await supabase.storage.from("listing-videos").upload(vpath, video, { contentType: video.type || "video/mp4" });
+      if (vu.error) { setSaving(false); return setMsg("Video upload failed: " + vu.error.message); }
+      const vurl = supabase.storage.from("listing-videos").getPublicUrl(vpath).data.publicUrl;
+      await supabase.from("listings").update({ video_url: vurl }).eq("id", listing.id);
     }
 
     router.push("/dashboard");
@@ -206,6 +231,16 @@ export default function NewListing() {
                     </div>
                   ))}
                 </div>
+              )}
+            </div>
+
+            <div>
+              <p className="mb-3 font-semibold">Video <span className="text-sm font-normal text-white/50">(optional, up to 60 seconds, 50 MB)</span></p>
+              <input type="file" accept="video/mp4,video/quicktime,video/webm" onChange={(e) => pickVideo(e.target.files)} className="block w-full text-sm text-white/70 file:mr-4 file:rounded-lg file:border-0 file:bg-[#19f5c0] file:px-4 file:py-2 file:font-semibold file:text-black" />
+              {video && (
+                <p className="mt-2 text-sm text-[#19f5c0]">
+                  {video.name} <button type="button" onClick={() => setVideo(null)} className="ml-2 text-white/60 underline">remove</button>
+                </p>
               )}
             </div>
 

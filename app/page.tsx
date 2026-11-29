@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Great_Vibes } from "next/font/google";
@@ -21,6 +21,7 @@ const mask = "linear-gradient(to right, transparent, black 25%, black 75%, trans
 
 export default function Home() {
   const [tab, setTab] = useState<Tab>("login");
+  useEffect(() => { if (new URLSearchParams(window.location.search).get("tab") === "register") setTab("register"); }, []);
   const router = useRouter();
   const [role, setRole] = useState<Role>("user");
   const [firstName, setFirstName] = useState("");

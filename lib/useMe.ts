@@ -53,7 +53,7 @@ export async function refreshMe() {
 }
 
 export function useMe() {
-  const [s, setS] = useState<State>(state);
+  const [s, setS] = useState<State>({ ready: false, me: null, unread: 0 });
   useEffect(() => {
     listeners.add(setS);
     setS(state);

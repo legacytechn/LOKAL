@@ -58,7 +58,7 @@ function ListingPage() {
   }, [id]);
 
   async function startChat() {
-    if (!userId) return setMsg("Log in to message the agent.");
+    if (!userId) return router.push("/?tab=register");
     const supabase = createClient();
     const { data: existing } = await supabase.from("conversations").select("id").eq("listing_id", id).eq("user_id", userId).maybeSingle();
     let cid = existing?.id;
@@ -71,7 +71,7 @@ function ListingPage() {
   }
 
   async function toggleFav() {
-    if (!userId) return setMsg("Log in to save homes.");
+    if (!userId) return router.push("/?tab=register");
     const supabase = createClient();
     if (fav) await supabase.from("favorites").delete().eq("user_id", userId).eq("listing_id", id);
     else await supabase.from("favorites").insert({ user_id: userId, listing_id: id });
@@ -86,7 +86,7 @@ function ListingPage() {
   }
 
   async function sendReport() {
-    if (!userId) { setReporting(false); return setMsg("Log in to report a listing."); }
+    if (!userId) { setReporting(false); return router.push("/?tab=register"); }
     const { error } = await createClient().from("reports").insert({ listing_id: id, reporter_id: userId, reason });
     setReporting(false);
     setMsg(error ? error.message : "Thanks. We will review this listing.");
@@ -156,6 +156,13 @@ function ListingPage() {
               <img src={p.image_url} alt="" className="h-full w-full object-cover" />
             </button>
           ))}
+        </div>
+      )}
+
+      {l.video_url && (
+        <div className="mt-6">
+          <p className="mb-3 text-lg font-bold text-[#19f5c0]">Video tour</p>
+          <video src={l.video_url} controls playsInline preload="metadata" className="max-h-[520px] w-full rounded-2xl bg-black" />
         </div>
       )}
 
