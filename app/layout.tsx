@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { Suspense } from "react";
 import "./globals.css";
 import WelcomeTour from "@/components/WelcomeTour";
 import PageTip from "@/components/PageTip";
@@ -25,7 +26,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}<WelcomeTour /><PageTip /></body>
+      <body className="min-h-full flex flex-col">{children}<Suspense fallback={null}><WelcomeTour /><PageTip /></Suspense></body>
     </html>
   );
 }

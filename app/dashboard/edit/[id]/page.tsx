@@ -135,7 +135,7 @@ function EditListing() {
               </div>
               <div>
                 <label className={lbl}>State</label>
-                <select className={field} value={f.state} onChange={(e) => setF((p) => ({ ...p, state: e.target.value }))}>
+                <select className={field} value={f.state} onChange={(e) => setF((p: any) => ({ ...p, state: e.target.value }))}>
                   {STATES.map((t) => <option key={t}>{t}</option>)}
                 </select>
                 <label className={lbl + " mt-4 block"}>Area</label>
