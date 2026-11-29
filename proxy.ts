@@ -13,7 +13,7 @@ export function proxy(request: NextRequest) {
   }
 
   // the main site never serves admin pages (except plain localhost, for development)
-  const isLocalMain = host.startsWith("localhost");
+  const isLocalMain = host.startsWith("localhost") || host.endsWith(".vercel.app");
   if (pathname.startsWith("/admin") && !isLocalMain) {
     return NextResponse.rewrite(new URL("/404", request.url));
   }
