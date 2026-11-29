@@ -80,6 +80,7 @@ function Inbox() {
         }
         loadConvs();
       })
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "conversations" }, () => { loadConvs(); })
       .subscribe();
     return () => { supabase.removeChannel(ch); };
   }, [meId, loadConvs, markRead]);
@@ -88,6 +89,7 @@ function Inbox() {
 
   const active = convs.find((c) => c.id === activeId) ?? (extra?.id === activeId ? extra : null);
   const other = (c: any) => (c.user_id === meId ? c.agent : c.user);
+  const seenAt = active ? (meId === active.user_id ? active.agent_last_read_at : active.user_last_read_at) : null;
   const unread = (c: any) =>
     c.last_message_at && c.last_sender_id !== meId &&
     new Date(c.last_message_at) > new Date(meId === c.user_id ? c.user_last_read_at : c.agent_last_read_at);
@@ -165,7 +167,12 @@ function Inbox() {
                   <div key={m.id} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
                     <div className={`max-w-[80%] rounded-2xl px-4 py-2 ${mine ? "bg-[#19f5c0] text-black" : "bg-white/10"}`}>
                       <p className="whitespace-pre-line break-words">{m.body}</p>
-                      <p className={`mt-1 text-right text-[11px] ${mine ? "text-black/60" : "text-white/40"}`}>{stamp(m.created_at)}</p>
+                      <p className={`mt-1 text-right text-[11px] ${mine ? "text-black/60" : "text-white/40"}`}>
+                        {stamp(m.created_at)}
+                        {mine && (seenAt && new Date(seenAt) >= new Date(m.created_at)
+                          ? <span className="ml-1 font-bold text-[#1d4ed8]">✓✓</span>
+                          : <span className="ml-1">✓</span>)}
+                      </p>
                     </div>
                   </div>
                 );
