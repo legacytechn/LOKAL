@@ -24,7 +24,7 @@ export default function WelcomeTour() {
   const [i, setI] = useState(0);
 
   useEffect(() => {
-    if (!ready || !me || me.is_admin) return;
+    if (!ready || !me || me.is_admin || me.onboarded === false) return;
     try {
       if (!localStorage.getItem("abode-tour-" + me.id)) setOpen(true);
     } catch {}

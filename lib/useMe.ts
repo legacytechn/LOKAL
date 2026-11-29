@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
-export type Me = { id: string; full_name: string | null; role: string; avatar_url: string | null; is_verified: boolean; is_admin: boolean };
+export type Me = { id: string; full_name: string | null; role: string; avatar_url: string | null; is_verified: boolean; is_admin: boolean; onboarded?: boolean };
 type State = { ready: boolean; me: Me | null; unread: number };
 
 let state: State = { ready: false, me: null, unread: 0 };
@@ -47,7 +47,7 @@ export async function refreshMe() {
     emit({ ready: true, me: null, unread: 0 });
     return syncChannel();
   }
-  const { data: p } = await supabase.from("profiles").select("id,full_name,role,avatar_url,is_verified,is_admin").eq("id", data.user.id).single();
+  const { data: p } = await supabase.from("profiles").select("id,full_name,role,avatar_url,is_verified,is_admin,onboarded").eq("id", data.user.id).single();
   emit({ ...state, ready: true, me: (p as Me) ?? null });
   syncChannel();
 }

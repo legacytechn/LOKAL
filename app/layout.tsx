@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import "./globals.css";
 import WelcomeTour from "@/components/WelcomeTour";
 import PageTip from "@/components/PageTip";
+import GoogleOnboarding from "@/components/GoogleOnboarding";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -26,7 +27,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}<Suspense fallback={null}><WelcomeTour /><PageTip /></Suspense></body>
+      <body className="min-h-full flex flex-col">{children}<Suspense fallback={null}><WelcomeTour /><PageTip /><GoogleOnboarding /></Suspense></body>
     </html>
   );
 }
