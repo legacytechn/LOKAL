@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/client";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 
-const AREAS = ["Barnawa", "Kakuri", "Ungwan Rimi", "Malali", "Sabon Tasha", "Television", "Narayi", "Kawo", "Rigasa", "Ungwan Sarki"];
+import { STATES, AREAS_BY_STATE } from "@/lib/locations";
 const TYPES = ["Self-contain", "Mini flat", "Flat", "Duplex", "Terrace", "Bungalow", "Penthouse"];
 const MAX_PHOTOS = 8;
 
@@ -28,7 +28,7 @@ export default function NewListing() {
   const router = useRouter();
   const [access, setAccess] = useState<"checking" | "ok" | "loggedout" | "notagent">("checking");
   const [f, setF] = useState({
-    title: "", description: "", type: "rent", property_type: "Flat", area: AREAS[0],
+    title: "", description: "", type: "rent", property_type: "Flat", state: "Kaduna", area: "",
     address_note: "", bedrooms: "", bathrooms: "", price: "", agent_fee: "", legal_fee: "", agreement_fee: "",
   });
   const [files, setFiles] = useState<File[]>([]);
@@ -62,6 +62,7 @@ export default function NewListing() {
     const { data: auth } = await supabase.auth.getUser();
     if (!auth.user) { setSaving(false); return setMsg("Please log in again."); }
 
+    if (!f.area.trim()) { setSaving(false); return setMsg("Please enter the area."); }
     const { data: listing, error } = await supabase
       .from("listings")
       .insert({
@@ -70,7 +71,8 @@ export default function NewListing() {
         description: f.description,
         type: f.type,
         property_type: f.property_type,
-        area: f.area,
+        state: f.state,
+        area: f.area.trim(),
         address_note: f.address_note,
         bedrooms: +f.bedrooms || null,
         bathrooms: +f.bathrooms || null,
@@ -132,10 +134,15 @@ export default function NewListing() {
                 </select>
               </div>
               <div>
-                <label className={lbl}>Area</label>
-                <select className={field} value={f.area} onChange={(e) => set("area", e.target.value)}>
-                  {AREAS.map((a) => <option key={a}>{a}</option>)}
+                <label className={lbl}>State</label>
+                <select className={field} value={f.state} onChange={(e) => setF((p) => ({ ...p, state: e.target.value, area: "" }))}>
+                  {STATES.map((t) => <option key={t}>{t}</option>)}
                 </select>
+                <label className={lbl + " mt-4 block"}>Area</label>
+                <input className={field} list="area-list" value={f.area} onChange={(e) => set("area", e.target.value)} placeholder="Type or pick an area" />
+                <datalist id="area-list">
+                  {(AREAS_BY_STATE[f.state] ?? []).map((a) => <option key={a} value={a} />)}
+                </datalist>
               </div>
             </div>
 

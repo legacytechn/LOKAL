@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 
-const AREAS = ["Barnawa", "Kakuri", "Ungwan Rimi", "Malali", "Sabon Tasha", "Television", "Narayi", "Kawo", "Rigasa", "Ungwan Sarki"];
+import { STATES, AREAS_BY_STATE } from "@/lib/locations";
 const BEDS = [0, 1, 2, 3, 4];
 
 const naira = (n: number) =>
@@ -18,6 +18,7 @@ const MAX = { rent: 25_000_000, sale: 1_000_000_000_000 };
 
 export default function BrowsePage() {
   const [type, setType] = useState<"rent" | "sale">("rent");
+  const [state, setState] = useState("Kaduna");
   const [area, setArea] = useState("");
   const [maxBudget, setMaxBudget] = useState(25_000_000);
   const [beds, setBeds] = useState(0);
@@ -46,7 +47,8 @@ export default function BrowsePage() {
         .gte("last_confirmed_at", new Date(Date.now() - 30 * 86400000).toISOString())
         .eq("type", type)
         .lte("price_per_year", maxBudget);
-      if (area) query = query.eq("area", area);
+      if (state) query = query.eq("state", state);
+      if (area) query = query.ilike("area", area);
       if (beds > 0) query = query.gte("bedrooms", beds);
       const q = search.replace(/[,()%]/g, "").trim();
       if (q) query = query.or(`title.ilike.%${q}%,area.ilike.%${q}%,address_note.ilike.%${q}%`);
@@ -62,7 +64,7 @@ export default function BrowsePage() {
       }
     })();
     return () => { cancelled = true; };
-  }, [type, area, maxBudget, beds, search, sort]);
+  }, [type, state, area, maxBudget, beds, search, sort]);
 
   useEffect(() => { setMaxBudget(MAX[type]); }, [type]);
 
@@ -140,9 +142,13 @@ export default function BrowsePage() {
             </div>
 
             <p className={label}>Area</p>
+            <select className="w-full rounded-xl border border-white/10 bg-[#0d1a19] px-4 py-3 outline-none" value={state} onChange={(e) => { setState(e.target.value); setArea(""); }}>
+              <option value="">All states</option>
+              {STATES.map((t) => <option key={t} value={t}>{t}</option>)}
+            </select>
             <select value={area} onChange={(e) => setArea(e.target.value)} className="w-full rounded-xl border border-white/10 bg-[#0d1a19] px-4 py-3 outline-none">
               <option value="">All areas</option>
-              {AREAS.map((a) => <option key={a} value={a}>{a}</option>)}
+              {(AREAS_BY_STATE[state] ?? []).map((a) => <option key={a} value={a}>{a}</option>)}
             </select>
 
             <p className={label}>Max yearly budget</p>
