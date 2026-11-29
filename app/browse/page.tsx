@@ -11,12 +11,15 @@ const AREAS = ["Barnawa", "Kakuri", "Ungwan Rimi", "Malali", "Sabon Tasha", "Tel
 const BEDS = [0, 1, 2, 3, 4];
 
 const naira = (n: number) =>
-  n >= 1_000_000 ? `₦${+(n / 1_000_000).toFixed(1)}M` : `₦${Number(n).toLocaleString("en-NG")}`;
+  n >= 1e12 ? `₦${+(n / 1e12).toFixed(1)}T` : n >= 1e9 ? `₦${+(n / 1e9).toFixed(1)}B` : n >= 1e6 ? `₦${+(n / 1e6).toFixed(1)}M` : `₦${Number(n).toLocaleString("en-NG")}`;
+
+const MIN = { rent: 500_000, sale: 5_000_000 };
+const MAX = { rent: 25_000_000, sale: 1_000_000_000_000 };
 
 export default function BrowsePage() {
   const [type, setType] = useState<"rent" | "sale">("rent");
   const [area, setArea] = useState("");
-  const [maxBudget, setMaxBudget] = useState(15_000_000);
+  const [maxBudget, setMaxBudget] = useState(25_000_000);
   const [beds, setBeds] = useState(0);
   const [onlyVerified, setOnlyVerified] = useState(false);
   const [sort, setSort] = useState("newest");
@@ -60,6 +63,8 @@ export default function BrowsePage() {
     })();
     return () => { cancelled = true; };
   }, [type, area, maxBudget, beds, search, sort]);
+
+  useEffect(() => { setMaxBudget(MAX[type]); }, [type]);
 
   useEffect(() => {
     (async () => {
@@ -141,9 +146,12 @@ export default function BrowsePage() {
             </select>
 
             <p className={label}>Max yearly budget</p>
-            <input type="range" min={500_000} max={15_000_000} step={100_000} value={maxBudget} onChange={(e) => setMaxBudget(+e.target.value)} className="w-full accent-[#19f5c0]" />
+            <input type="range" min={0} max={1000} step={1}
+              value={Math.round(1000 * Math.log(maxBudget / MIN[type]) / Math.log(MAX[type] / MIN[type]))}
+              onChange={(e) => { const v = +e.target.value; setMaxBudget(v >= 1000 ? MAX[type] : Math.round(MIN[type] * Math.pow(MAX[type] / MIN[type], v / 1000))); }}
+              className="w-full accent-[#19f5c0]" />
             <div className="mt-1 flex justify-between text-sm font-semibold">
-              <span>₦500,000</span><span>Up to {naira(maxBudget)}</span>
+              <span>{naira(MIN[type])}</span><span>Up to {naira(maxBudget)}</span>
             </div>
 
             <p className={label}>Bedrooms</p>
