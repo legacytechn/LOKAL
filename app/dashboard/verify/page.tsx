@@ -39,6 +39,24 @@ function Picker({ title, hint, file, onPick, selfie }: { title: string; hint: st
   );
 }
 
+const STEPS = [["Submit ID", "Not submitted"], ["In review", "Within 24 hours"], ["Verified", "Badge on your profile"]];
+
+function Steps({ at }: { at: number }) {
+  return (
+    <div className="mt-10 max-w-2xl border-t border-[#13372d]">
+      {STEPS.map(([t, sub], i) => (
+        <div key={t} className="flex items-center gap-5 border-b border-[#e0d8c6] py-5">
+          <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-full text-[15px] ${i + 1 <= at ? "bg-[#13372d] text-[#f3ede0]" : "border border-[#a9b3ab] text-[#6b7a70]"}`}>{i + 1}</span>
+          <div>
+            <p className={`serif text-[26px] leading-tight ${i + 1 === at ? "text-[#3d6b50]" : "text-[#13372d]"}`}>{t}</p>
+            <p className="label mt-1">{i === 0 && at > 1 ? "Submitted" : sub}</p>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export default function VerifyPage() {
   const [state, setState] = useState<"loading" | "loggedout" | "notagent" | "verified" | "pending" | "form">("loading");
   const [uid, setUid] = useState("");
@@ -105,6 +123,12 @@ export default function VerifyPage() {
           Verify your <span className="acc">account</span>
         </h1>
 
+        {(state === "form" || state === "pending" || state === "verified") && (
+          <>
+            <p className="mt-6 text-[17px] text-[#6b7a70]">Earn the verified badge. We review within 24 hours.</p>
+            <Steps at={state === "verified" ? 3 : state === "pending" ? 2 : 1} />
+          </>
+        )}
         {state === "loading" && <p className="mt-12 text-[#6b7a70]">Loading...</p>}
         {state === "loggedout" && <p className="mt-12 text-[#4a5a50]">Log in first, then come back.</p>}
         {state === "notagent" && <p className="mt-12 text-[#4a5a50]">Verification is for agent accounts.</p>}

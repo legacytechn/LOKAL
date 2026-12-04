@@ -22,9 +22,9 @@ export default function SavedPage() {
       if (ids.length) {
         const { data } = await supabase
           .from("listings")
-          .select("id,title,area,address_note,type,bedrooms,bathrooms,price_per_year,agent_fee,legal_fee,agreement_fee,profiles!listings_agent_id_fkey(is_verified),listing_photos(image_url,position)")
+          .select("id,status,title,area,address_note,type,bedrooms,bathrooms,price_per_year,agent_fee,legal_fee,agreement_fee,profiles!listings_agent_id_fkey(is_verified),listing_photos(image_url,position)")
           .in("id", ids)
-          .eq("status", "available");
+          .in("status", ["available", "taken"]);
         setItems(data ?? []);
       }
       setState("ok");
@@ -45,7 +45,7 @@ export default function SavedPage() {
         <h1 className="serif text-6xl leading-none text-[#13372d] md:text-8xl">
           Saved <span className="acc">homes</span>
         </h1>
-        <p className="mt-8 text-[17px] text-[#6b7a70]">Homes you have hearted, all in one place.</p>
+        <p className="mt-8 text-[17px] text-[#6b7a70]">{state === "ok" ? `${items.length} home${items.length === 1 ? "" : "s"} saved. We flag any that are taken.` : "Homes you have hearted, all in one place."}</p>
 
         {state === "loading" && <p className="mt-12 text-[#6b7a70]">Loading...</p>}
         {state === "loggedout" && (
@@ -61,7 +61,7 @@ export default function SavedPage() {
 
         <div className="mt-14 grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
           {items.map((l) => (
-            <HomeCard key={l.id} l={l} fav onFav={(e) => unsave(e, l.id)} />
+            <HomeCard key={l.id} l={l} fav onFav={(e) => unsave(e, l.id)} status={l.status === "taken" ? "Taken" : undefined} />
           ))}
         </div>
       </div>

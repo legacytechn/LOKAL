@@ -13,9 +13,10 @@ type Props = {
   fav?: boolean;
   onFav?: (e: React.MouseEvent) => void;
   tall?: boolean;
+  status?: string;
 };
 
-export default function HomeCard({ l, href, onClick, fav, onFav, tall = false }: Props) {
+export default function HomeCard({ l, href, onClick, fav, onFav, tall = false, status }: Props) {
   const photo = [...(l.listing_photos ?? [])].sort((a: any, b: any) => a.position - b.position)[0];
   const total = Number(l.price_per_year) + Number(l.agent_fee) + Number(l.legal_fee) + Number(l.agreement_fee);
   const bits = [
@@ -24,7 +25,7 @@ export default function HomeCard({ l, href, onClick, fav, onFav, tall = false }:
   ].filter(Boolean) as string[];
 
   return (
-    <Link href={href ?? `/listing/${l.id}`} onClick={onClick} className="group block">
+    <Link href={href ?? `/listing/${l.id}`} onClick={onClick} className={`group block ${status === "Taken" ? "opacity-60" : ""}`}>
       <div className={`relative overflow-hidden bg-[#dcddca] ${tall ? "aspect-[4/5]" : "aspect-[5/4]"}`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={photo ? photo.image_url : "/house-illustration.svg"} alt={l.title} className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.02]" />
@@ -49,7 +50,7 @@ export default function HomeCard({ l, href, onClick, fav, onFav, tall = false }:
 
       <div className="mt-5 border-t border-[#e0d8c6] pt-4">
         {bits.length > 0 && <p className="text-[13px] text-[#6b7a70]">{bits.join("     ")}</p>}
-        <p className="mt-2 text-[13px] font-semibold text-[#3d6b50]">Total move-in ≈ {naira(total)}</p>
+        <p className="mt-2 text-[13px] font-semibold text-[#3d6b50]">Total move-in ≈ {naira(total)}{status ? ` · ${status}` : ""}</p>
       </div>
     </Link>
   );
