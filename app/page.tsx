@@ -30,6 +30,14 @@ export default function Home() {
   const [area, setArea] = useState("");
   const [max, setMax] = useState("5000000");
   const [beds, setBeds] = useState("0");
+  const [idx, setIdx] = useState(0);
+
+  useEffect(() => {
+    const n = items.filter((l) => (l.listing_photos ?? []).length > 0).slice(0, 5).length;
+    if (n < 2) return;
+    const t = setInterval(() => setIdx((i) => (i + 1) % n), 5000);
+    return () => clearInterval(t);
+  }, [items]);
 
   useEffect(() => {
     createClient()
@@ -57,7 +65,8 @@ export default function Home() {
   }
 
   const has = (l: any) => (l.listing_photos ?? []).length > 0;
-  const top = items.find(has) ?? items[0];
+  const slides = items.filter(has).slice(0, 5);
+  const top = slides[idx] ?? items[0];
   const heroPhoto = top ? [...(top.listing_photos ?? [])].sort((a: any, b: any) => a.position - b.position)[0] : null;
   const homes = items.slice(0, 3);
   const agentHref = me?.role === "agent" ? "/dashboard/new" : "/login?tab=register";
@@ -115,8 +124,21 @@ export default function Home() {
 
         <div className="relative mx-auto w-full max-w-[560px] lg:ml-auto">
           {heroPhoto ? (
-            <div className="aspect-[4/5] overflow-hidden rounded-t-[999px]">
-              <img src={heroPhoto.image_url} alt={top.title} className="h-full w-full object-cover" />
+            <div className="relative aspect-[4/5] overflow-hidden rounded-t-[999px]">
+              {slides.map((l, i) => {
+                const p = [...(l.listing_photos ?? [])].sort((a: any, b: any) => a.position - b.position)[0];
+                return (
+                  <Link
+                    key={l.id}
+                    href={`/listing/${l.id}`}
+                    onClick={gate}
+                    tabIndex={i === idx ? 0 : -1}
+                    className={`absolute inset-0 transition-opacity duration-1000 ${i === idx ? "opacity-100" : "pointer-events-none opacity-0"}`}
+                  >
+                    <img src={p.image_url} alt={l.title} className="h-full w-full object-cover" />
+                  </Link>
+                );
+              })}
             </div>
           ) : (
             <img src="/house-illustration.svg" alt="" className="w-full" />

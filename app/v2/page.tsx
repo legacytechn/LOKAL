@@ -46,7 +46,7 @@ export default function NewHome() {
   // rotate the hero image every 10 seconds
   useEffect(() => {
     if (homes.length < 2) return;
-    const t = setInterval(() => setIdx((i) => (i + 1) % homes.length), 10_000);
+    const t = setInterval(() => setIdx((i) => (i + 1) % homes.length), 5_000);
     return () => clearInterval(t);
   }, [homes.length]);
 

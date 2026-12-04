@@ -57,7 +57,8 @@ export default function LoginPage() {
   const [message, setMessage] = useState("");
   const [isError, setIsError] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [photo, setPhoto] = useState("");
+  const [photos, setPhotos] = useState<string[]>([]);
+  const [idx, setIdx] = useState(0);
 
   useEffect(() => {
     createClient()
@@ -67,15 +68,21 @@ export default function LoginPage() {
       .order("created_at", { ascending: false })
       .limit(12)
       .then(({ data }: any) => {
-        const l = (data ?? []).find((x: any) => (x.listing_photos ?? []).length > 0);
-        const p = l ? [...l.listing_photos].sort((a: any, b: any) => a.position - b.position)[0] : null;
-        if (p) setPhoto(p.image_url);
+        const urls = (data ?? []).map((x: any) => [...(x.listing_photos ?? [])].sort((a: any, b: any) => a.position - b.position)[0]?.image_url).filter(Boolean).slice(0, 5);
+        
+        setPhotos(urls);
       });
   }, []);
 
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get("tab") === "register") setTab("register");
   }, []);
+
+  useEffect(() => {
+    if (photos.length < 2) return;
+    const t = setInterval(() => setIdx((i) => (i + 1) % photos.length), 5000);
+    return () => clearInterval(t);
+  }, [photos]);
 
   function fail(msg: string) {
     setIsError(true);
@@ -143,9 +150,11 @@ export default function LoginPage() {
           ABODE <sup className="ml-1 align-super text-[10px] tracking-[0.2em] text-[#8fb09a]">NG</sup>
         </div>
         <div className="flex justify-center">
-          {photo ? (
-            <div className="aspect-[4/5] w-full max-w-[440px] overflow-hidden rounded-t-[999px]">
-              <img src={photo} alt="" className="h-full w-full object-cover" />
+          {photos.length ? (
+            <div className="relative aspect-[4/5] w-full max-w-[440px] overflow-hidden rounded-t-[999px]">
+              {photos.map((u, i) => (
+                <img key={u} src={u} alt="" className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ${i === idx ? "opacity-100" : "opacity-0"}`} />
+              ))}
             </div>
           ) : (
             <House />

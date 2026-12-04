@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import Light from "@/components/light/Page";
 import { field, area as areaCls, lbl, card, fileCls, naira } from "@/components/light/form";
+import { MoneyInput, FeeField } from "@/components/light/FeeInput";
 import { STATES, AREAS_BY_STATE } from "@/lib/locations";
 
 const TYPES = ["Self-contain", "Mini flat", "Flat", "Duplex", "Terrace", "Bungalow", "Penthouse"];
@@ -187,10 +188,10 @@ export default function NewListing() {
             <div className="border-t border-[#e0d8c6] pt-8">
               <p className="serif mb-5 text-[28px] text-[#13372d]">Pricing (₦)</p>
               <div className="grid gap-6 sm:grid-cols-2">
-                <div><label className={lbl}>{f.type === "rent" ? "Yearly rent" : "Sale price"}</label><input className={field} type="number" min={0} required value={f.price} onChange={(e) => set("price", e.target.value)} /></div>
-                <div><label className={lbl}>Agent fee</label><input className={field} type="number" min={0} value={f.agent_fee} onChange={(e) => set("agent_fee", e.target.value)} /></div>
-                <div><label className={lbl}>Legal fee</label><input className={field} type="number" min={0} value={f.legal_fee} onChange={(e) => set("legal_fee", e.target.value)} /></div>
-                <div><label className={lbl}>Agreement and other fee</label><input className={field} type="number" min={0} value={f.agreement_fee} onChange={(e) => set("agreement_fee", e.target.value)} /></div>
+                <MoneyInput label={f.type === "rent" ? "Yearly rent" : "Sale price"} required value={f.price} onChange={(v) => set("price", v)} />
+                <FeeField label="Agent fee" price={+f.price || 0} value={f.agent_fee} onChange={(v) => set("agent_fee", v)} />
+                <FeeField label="Legal fee" price={+f.price || 0} value={f.legal_fee} onChange={(v) => set("legal_fee", v)} />
+                <FeeField label="Agreement and other fee" price={+f.price || 0} value={f.agreement_fee} onChange={(v) => set("agreement_fee", v)} />
               </div>
               <div className="mt-6 flex items-baseline justify-between border-t border-[#13372d] pt-5">
                 <span className="label">Total move-in cost</span>
