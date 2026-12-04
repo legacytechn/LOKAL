@@ -1,4 +1,5 @@
 "use client";
+import { siteUrl } from "@/lib/site";
 
 import { useState } from "react";
 import Link from "next/link";
@@ -16,7 +17,7 @@ export default function Forgot() {
     e.preventDefault();
     setBusy(true);
     setMsg("");
-    const { error } = await createClient().auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/reset-password` });
+    const { error } = await createClient().auth.resetPasswordForEmail(email, { redirectTo: `${siteUrl()}/reset-password` });
     setBusy(false);
     setBad(!!error);
     setMsg(error ? error.message : "If an account exists for that email, a reset link is on its way. Check your spam folder too.");

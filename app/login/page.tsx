@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Newsreader } from "next/font/google";
 import { createClient } from "@/lib/supabase/client";
 import { refreshMe } from "@/lib/useMe";
+import { siteUrl } from "@/lib/site";
 
 const serif = Newsreader({ subsets: ["latin"], style: ["normal", "italic"], variable: "--font-serif" });
 
@@ -123,6 +124,7 @@ export default function LoginPage() {
       email: email.trim(),
       password,
       options: {
+        emailRedirectTo: `${siteUrl()}/login`,
         data: { full_name: fullName.trim(), phone, role, terms_accepted_at: new Date().toISOString() },
       },
     });

@@ -1,4 +1,5 @@
 "use client";
+import { siteUrl } from "@/lib/site";
 
 import { Suspense, useState } from "react";
 import Link from "next/link";
@@ -16,7 +17,7 @@ function Content() {
     if (!email) return;
     setBusy(true);
     setMsg("");
-    const { error } = await createClient().auth.resend({ type: "signup", email });
+    const { error } = await createClient().auth.resend({ type: "signup", email, options: { emailRedirectTo: `${siteUrl()}/login` } });
     setBusy(false);
     setMsg(error ? error.message : "Email sent again. Check your inbox and spam folder.");
   }
