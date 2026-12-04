@@ -36,8 +36,10 @@ export default function NewHome() {
         .gte("last_confirmed_at", new Date(Date.now() - 30 * 86400000).toISOString())
         .eq("type", "rent")
         .order("created_at", { ascending: false })
-        .limit(5);
-      setHomes(data ?? []);
+        .limit(20);
+      const list = data ?? [];
+      const has = (l: any) => (l.listing_photos ?? []).length > 0;
+      setHomes([...list.filter(has), ...list.filter((l: any) => !has(l))].slice(0, 5));
     })();
   }, []);
 
