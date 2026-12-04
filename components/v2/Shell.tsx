@@ -20,6 +20,8 @@ export const R = {
   agent: (id: string) => `/agent/${id}`,
   login: "/login",
   register: "/login?tab=register",
+  dashboard: "/v2/dashboard",
+  messages: "/v2/messages",
 };
 
 export const naira = (n: number) =>
@@ -106,14 +108,14 @@ const PUBLIC: Item[] = [
   { href: "/contact", label: "Contact" },
 ];
 const AGENT: Item[] = [
-  { href: "/dashboard", label: "Home" },
-  { href: "/messages", label: "Messages" },
+  { href: R.dashboard, label: "Home" },
+  { href: R.messages, label: "Messages" },
   { href: "/profile", label: "Profile" },
 ];
 const USER: Item[] = [
   { href: R.browse, label: "Home" },
   { href: "/saved", label: "Saved" },
-  { href: "/messages", label: "Messages" },
+  { href: R.messages, label: "Messages" },
   { href: "/profile", label: "Profile" },
 ];
 
@@ -135,7 +137,7 @@ export function Navbar() {
   useEffect(() => { setOpen(false); }, [path]);
 
   const links = !ready ? [] : !name ? PUBLIC : role === "agent" ? AGENT : USER;
-  const logoHref = !name ? R.home : role === "agent" ? "/dashboard" : R.browse;
+  const logoHref = !name ? R.home : role === "agent" ? R.dashboard : R.browse;
   const active = (l: Item) => (l.href === R.home ? path === R.home : path.startsWith(l.href));
 
   async function logout() {
@@ -153,7 +155,7 @@ export function Navbar() {
           {links.map((l) => (
             <Link key={l.href + l.label} href={l.href} className={`pb-1 ${active(l) ? "border-b border-[#14372e]" : "text-[#14372e]/80 hover:text-[#14372e]"}`}>
               {l.label}
-              {l.href === "/messages" && unread > 0 && (
+              {l.href === R.messages && unread > 0 && (
                 <span className="ml-2 rounded-full bg-[#14372e] px-2 py-0.5 text-[11px] text-[#f3ede0]">{unread}</span>
               )}
             </Link>
@@ -212,12 +214,39 @@ export function Footer() {
   );
 }
 
+export function BottomNav() {
+  const path = usePathname();
+  const { ready, me, unread } = useMe();
+  if (!ready) return null;
+  const tabs: [string, string, string][] =
+    me?.role === "agent"
+      ? [[R.home, "Home", "⌂"], [R.dashboard, "Dashboard", "▤"], ["/dashboard/new", "Add", "+"], [R.messages, "Messages", "✉"], ["/profile", "Account", "☺"]]
+      : [[R.home, "Home", "⌂"], [R.browse, "Browse", "⌕"], ["/saved", "Saved", "♡"], [R.messages, "Messages", "✉"], [me ? "/profile" : R.login, "Account", "☺"]];
+  return (
+    <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-[#ddd6c4] bg-[#faf7ef] pb-[env(safe-area-inset-bottom)] md:hidden">
+      {tabs.map(([href, label, icon]) => {
+        const on = href === R.home ? path === R.home : path.startsWith(href.split("?")[0]);
+        return (
+          <Link key={label} href={href} className={`relative flex flex-col items-center gap-1 py-3 text-[11px] ${on ? "font-semibold text-[#14372e]" : "text-[#5f6f64]"}`}>
+            <span className="text-[18px] leading-none">{icon}</span>
+            {label}
+            {label === "Messages" && unread > 0 && (
+              <span className="absolute right-[22%] top-1.5 rounded-full bg-[#14372e] px-1.5 text-[10px] text-[#f3ede0]">{unread}</span>
+            )}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
 export default function Shell({ children }: { children: React.ReactNode }) {
   return (
-    <div className={`${serif.variable} min-h-screen bg-[#f3ede0] text-[#14372e]`}>
+    <div className={`${serif.variable} min-h-screen pb-20 md:pb-0 bg-[#f3ede0] text-[#14372e]`}>
       <Navbar />
       {children}
       <Footer />
+      <BottomNav />
     </div>
   );
 }

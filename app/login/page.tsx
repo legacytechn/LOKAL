@@ -140,11 +140,15 @@ export default function LoginPage() {
 
       {/* right panel */}
       <main className="relative px-6 py-10 sm:px-12 lg:px-[150px] lg:py-[52px]">
-        <Link href="/" className="absolute right-6 top-8 text-[14px] text-[#5f6f64] hover:text-[#14372e] sm:right-12 lg:right-[150px]">
+        <Link href="/" className="absolute right-6 top-8 hidden text-[14px] lg:block text-[#5f6f64] hover:text-[#14372e] sm:right-12 lg:right-[150px]">
           ← Back to home
         </Link>
 
-        <div className="mx-auto mt-10 max-w-[540px] lg:mt-0 lg:max-w-none">
+        <div className="mx-auto max-w-[540px] lg:mt-0 lg:max-w-none">
+          <Link href="/" className="mb-10 flex items-center justify-between lg:hidden">
+            <span className="font-[family-name:var(--font-serif)] text-[22px] tracking-[0.38em]">ABODE<sup className="ml-1 align-super text-[9px] tracking-[0.2em] text-[#3e6b52]">NG</sup></span>
+            <span className="text-[13px] text-[#5f6f64]">← Home</span>
+          </Link>
           <div className="flex gap-10 border-b border-[#ddd6c4]">
             {(["login", "register"] as const).map((t) => (
               <button
@@ -159,7 +163,7 @@ export default function LoginPage() {
             ))}
           </div>
 
-          <h1 className="mt-12 font-[family-name:var(--font-serif)] text-[52px] leading-none">
+          <h1 className="mt-8 font-[family-name:var(--font-serif)] text-[40px] leading-none sm:mt-12 sm:text-[52px]">
             {isLogin ? "Welcome back" : "Create your account"}
           </h1>
           <p className="mb-8 mt-5 text-[16px] text-[#5f6f64]">
@@ -265,7 +269,7 @@ export default function LoginPage() {
               <span className="h-px flex-1 bg-[#ddd6c4]" />or<span className="h-px flex-1 bg-[#ddd6c4]" />
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <button type="button" onClick={signInGoogle} className={ghostBtn}>
                 <svg width="20" height="20" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.5-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.4 0 20.1 0 24s.9 7.6 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>
                 Continue with Google

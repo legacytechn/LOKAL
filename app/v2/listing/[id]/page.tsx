@@ -75,7 +75,7 @@ function ListingPage() {
       if (error) return setMsg(error.message);
       cid = data.id;
     }
-    router.push(`/messages?c=${cid}`);
+    router.push(`${R.messages}?c=${cid}`);
   }
 
   async function toggleFav() {
@@ -141,7 +141,14 @@ function ListingPage() {
   return (
     <Shell>
       <main className="mx-auto max-w-[1240px] px-6">
-        <p className="text-[13px] text-[#5f6f64]">
+        <div className="flex items-center justify-between lg:hidden">
+          <button onClick={() => router.back()} aria-label="Back" className="text-[24px]">←</button>
+          <div className="flex gap-6 text-[22px]">
+            <button onClick={toggleFav} aria-label="Save">{fav ? "♥" : "♡"}</button>
+            <button onClick={share} aria-label="Share">⇪</button>
+          </div>
+        </div>
+        <p className="hidden text-[13px] text-[#5f6f64] lg:block">
           <Link href={R.browse} className="hover:underline">Browse Homes</Link> &nbsp;/&nbsp;{" "}
           <Link href={`${R.browse}?area=${encodeURIComponent(l.area)}`} className="hover:underline">{l.area}</Link> &nbsp;/&nbsp;{" "}
           <span className="text-[#14372e]">{l.title}</span>
@@ -157,6 +164,7 @@ function ListingPage() {
               <Scene tone={0} />
             )}
             {agent?.is_verified && <div className="absolute bottom-3 left-3"><VerifiedTag /></div>}
+            {photos.length > 1 && <span className="absolute bottom-3 right-3 bg-[#faf7ef] px-3 py-1 text-[12px] lg:hidden">{active + 1} / {photos.length}</span>}
           </div>
           <div className="hidden grid-rows-2 gap-3 lg:grid">
             {[0, 1].map((n) => {
@@ -203,7 +211,7 @@ function ListingPage() {
             <p className="text-[12px] font-medium uppercase tracking-[0.2em] text-[#3e6b52]">
               For {l.type} · Listed {listed}
             </p>
-            <h1 className="mt-4 font-[family-name:var(--font-serif)] text-[56px] leading-none sm:text-[68px]">{l.title}</h1>
+            <h1 className="mt-4 font-[family-name:var(--font-serif)] text-[40px] leading-none sm:text-[68px]">{l.title}</h1>
             <p className="mt-4 text-[17px] text-[#5f6f64]">{[l.address_note, l.area, state].filter(Boolean).join(", ")}</p>
 
             <div className="mt-8 grid grid-cols-2 border-y border-[#ddd6c4] md:grid-cols-4">
@@ -328,6 +336,17 @@ function ListingPage() {
           </section>
         )}
       </main>
+
+      {/* mobile action bar */}
+      <div className="fixed inset-x-0 bottom-0 z-50 flex gap-2 border-t border-[#ddd6c4] bg-[#faf7ef] p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] lg:hidden">
+        {digits && (
+          <>
+            <a href={`tel:${digits}`} className="flex h-12 flex-1 items-center justify-center bg-[#14372e] text-[11px] uppercase tracking-[0.16em] text-[#f3ede0]">Call</a>
+            <a href={`https://wa.me/${wa}?text=${encodeURIComponent(`Hi, I saw "${l.title}" on Abode NG. Is it still available?`)}`} target="_blank" rel="noreferrer" className="flex h-12 flex-1 items-center justify-center border border-[#14372e] text-[11px] uppercase tracking-[0.16em]">WhatsApp</a>
+          </>
+        )}
+        {userId !== l.agent_id && <button onClick={startChat} className="flex h-12 flex-1 items-center justify-center border border-[#14372e] text-[11px] uppercase tracking-[0.16em]">Message</button>}
+      </div>
 
       {/* all photos */}
       {gallery && (

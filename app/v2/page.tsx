@@ -15,7 +15,7 @@ const POINTS = [
   { n: "03", t: "Reported and removed", d: "Flag a fake listing in one tap. We review it within 24 hours and act." },
 ];
 
-const cell = "flex-1 border-r border-[#e1dbca] px-5 py-4";
+const cell = "flex-1 border-b border-[#e1dbca] px-5 py-4 sm:border-b-0 sm:border-r";
 const cellLabel = "block text-[10px] uppercase tracking-[0.16em] text-[#5f6f64]";
 const cellInput = "mt-1 w-full bg-transparent text-[16px] text-[#14372e] outline-none";
 
@@ -67,7 +67,7 @@ export default function NewHome() {
         <section className="mx-auto grid max-w-[1240px] items-center gap-12 px-6 pt-8 lg:grid-cols-[1.15fr_0.85fr] lg:pt-16">
           <div>
             <p className="text-[12px] font-medium uppercase tracking-[0.2em] text-[#3e6b52]">Nigeria · Verified homes</p>
-            <h1 className="mt-6 font-[family-name:var(--font-serif)] text-[56px] leading-[1.05] sm:text-[76px]">
+            <h1 className="mt-6 font-[family-name:var(--font-serif)] text-[46px] leading-[1.05] sm:text-[76px]">
               Find a home you can <em className="text-[#3e6b52]">trust.</em>
             </h1>
             <p className="mt-6 max-w-[460px] text-[17px] leading-relaxed text-[#5f6f64]">
@@ -137,7 +137,7 @@ export default function NewHome() {
                 </div>
               )}
             </div>
-            <div className="absolute bottom-0 left-0 bg-[#faf7ef] px-6 py-4">
+            <div className="absolute bottom-0 left-0 hidden bg-[#faf7ef] px-6 py-4 sm:block">
               <p className="text-[10px] uppercase tracking-[0.16em] text-[#3e6b52]">✓ Verified agent</p>
               <p className="mt-1 font-[family-name:var(--font-serif)] text-[22px]">
                 {hero ? [hero.address_note, hero.area].filter(Boolean).join(", ") : "Chevron Drive, Lekki"}
@@ -163,7 +163,7 @@ export default function NewHome() {
         {/* selected homes */}
         <section className="mx-auto mt-28 max-w-[1240px] px-6">
           <div className="flex items-end justify-between">
-            <h2 className="font-[family-name:var(--font-serif)] text-[44px]">Selected homes</h2>
+            <h2 className="font-[family-name:var(--font-serif)] text-[34px] sm:text-[44px]">Selected homes</h2>
             <Link href={R.browse} className="border-b border-[#14372e] pb-1 text-[12px] uppercase tracking-[0.18em]">View all homes →</Link>
           </div>
           <div className="mt-10 grid gap-8 md:grid-cols-3">

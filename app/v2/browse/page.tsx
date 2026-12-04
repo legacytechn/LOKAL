@@ -38,6 +38,7 @@ export default function NewBrowse() {
   const [favs, setFavs] = useState<Set<string>>(new Set());
   const [userId, setUserId] = useState("");
   const [err, setErr] = useState("");
+  const [sheet, setSheet] = useState(false);
 
   // read filters sent from the home page, e.g. ?area=Lekki&budget=5000000&beds=3
   useEffect(() => {
@@ -128,17 +129,37 @@ export default function NewBrowse() {
         <p className="text-[12px] font-medium uppercase tracking-[0.2em] text-[#3e6b52]">
           {loading ? "Searching…" : `${shown.length} home${shown.length === 1 ? "" : "s"} available`}
         </p>
-        <h1 className="mt-4 font-[family-name:var(--font-serif)] text-[64px] leading-none sm:text-[80px]">
+        <h1 className="mt-4 font-[family-name:var(--font-serif)] text-[48px] leading-none sm:text-[80px]">
           Browse <em className="text-[#3e6b52]">homes</em>
         </h1>
         <p className="mt-6 max-w-[520px] text-[17px] leading-relaxed text-[#5f6f64]">
           Verified listings across Nigeria, with the full cost shown before you call.
         </p>
 
+        {/* mobile search + chips */}
+        <div className="mt-8 lg:hidden">
+          <div className="flex gap-3">
+            <input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search area or street"
+              className="h-14 min-w-0 flex-1 border border-[#e1dbca] bg-[#faf7ef] px-5 text-[15px] outline-none"
+            />
+            <button onClick={() => setSheet(true)} className="h-14 bg-[#14372e] px-6 text-[12px] uppercase tracking-[0.18em] text-[#f3ede0]">Filters</button>
+          </div>
+          <div className="mt-4 flex flex-wrap gap-2 text-[14px]">
+            <span className="bg-[#14372e] px-4 py-2 capitalize text-[#f3ede0]">{type}</span>
+            {(area || state) && <button onClick={() => { setState(""); setArea(""); }} className="border border-[#e1dbca] bg-[#faf7ef] px-4 py-2">{area || state} ✕</button>}
+            {beds > 0 && <button onClick={() => setBeds(0)} className="border border-[#e1dbca] bg-[#faf7ef] px-4 py-2">{beds}+ beds ✕</button>}
+            {maxBudget < MAX[type] && <button onClick={() => setMaxBudget(MAX[type])} className="border border-[#e1dbca] bg-[#faf7ef] px-4 py-2">Up to {naira(maxBudget)} ✕</button>}
+            {onlyVerified && <button onClick={() => setOnlyVerified(false)} className="border border-[#e1dbca] bg-[#faf7ef] px-4 py-2">Verified ✕</button>}
+          </div>
+        </div>
+
         {/* filters */}
         <form
           onSubmit={(e) => { e.preventDefault(); resultsRef.current?.scrollIntoView({ behavior: "smooth" }); }}
-          className="mt-10 grid border border-[#e1dbca] bg-[#faf7ef] lg:grid-cols-[auto_1fr_1fr_1.3fr_0.8fr_0.8fr_auto]"
+          className="mt-10 hidden border border-[#e1dbca] bg-[#faf7ef] lg:grid lg:grid-cols-[auto_1fr_1fr_1.3fr_0.8fr_0.8fr_auto]"
         >
           <div className="flex items-center gap-1 border-b border-[#e1dbca] p-3 lg:border-b-0 lg:border-r">
             {(["rent", "sale"] as const).map((t) => (
@@ -196,7 +217,7 @@ export default function NewBrowse() {
         </form>
 
         {search && (
-          <p className="mt-4 text-[14px] text-[#5f6f64]">
+          <p className="mt-4 hidden text-[14px] text-[#5f6f64] lg:block">
             Showing results for “{search}”{" "}
             <button onClick={() => setSearch("")} className="ml-2 border-b border-[#14372e] text-[#14372e]">Clear</button>
           </p>
@@ -277,6 +298,79 @@ export default function NewBrowse() {
             >
               Load more homes
             </button>
+          </div>
+        )}
+      {sheet && (
+          <div className="fixed inset-0 z-50 flex flex-col bg-[#f3ede0] lg:hidden">
+            <div className="flex-1 overflow-auto px-6 pt-8">
+              <div className="flex items-center justify-between">
+                <h2 className="font-[family-name:var(--font-serif)] text-[34px]">Filters</h2>
+                <button
+                  onClick={() => { setState(""); setArea(""); setMaxBudget(MAX[type]); setBeds(0); setOnlyVerified(false); setSearch(""); }}
+                  className="border-b border-[#14372e] text-[12px] uppercase tracking-[0.18em]"
+                >
+                  Clear all
+                </button>
+              </div>
+
+              <p className="mb-3 mt-8 text-[11px] uppercase tracking-[0.16em] text-[#5f6f64]">Listing type</p>
+              <div className="grid grid-cols-2 border border-[#e1dbca] bg-[#faf7ef]">
+                {(["rent", "sale"] as const).map((t) => (
+                  <button key={t} onClick={() => changeType(t)} className={`h-14 text-[13px] uppercase tracking-[0.18em] ${type === t ? "bg-[#14372e] text-[#f3ede0]" : "text-[#5f6f64]"}`}>{t}</button>
+                ))}
+              </div>
+
+              <p className="mb-3 mt-8 text-[11px] uppercase tracking-[0.16em] text-[#5f6f64]">State</p>
+              <select className="h-14 w-full border border-[#e1dbca] bg-[#faf7ef] px-4 text-[15px] outline-none" value={state} onChange={(e) => { setState(e.target.value); setArea(""); }}>
+                <option value="">All states</option>
+                {STATES.map((s) => <option key={s} value={s}>{s}</option>)}
+              </select>
+
+              <p className="mb-3 mt-6 text-[11px] uppercase tracking-[0.16em] text-[#5f6f64]">Area</p>
+              <select className="h-14 w-full border border-[#e1dbca] bg-[#faf7ef] px-4 text-[15px] outline-none" value={area} onChange={(e) => setArea(e.target.value)}>
+                <option value="">All areas</option>
+                {(AREAS_BY_STATE[state] ?? []).map((a) => <option key={a} value={a}>{a}</option>)}
+              </select>
+
+              <p className="mb-3 mt-8 text-[11px] uppercase tracking-[0.16em] text-[#5f6f64]">Max yearly budget</p>
+              <input
+                type="range"
+                min={0}
+                max={budgetOptions.length - 1}
+                step={1}
+                value={Math.max(0, budgetOptions.indexOf(maxBudget))}
+                onChange={(e) => setMaxBudget(budgetOptions[+e.target.value])}
+                className="w-full accent-[#14372e]"
+              />
+              <p className="mt-2 text-center text-[15px] font-medium">{maxBudget >= MAX[type] ? "Any budget" : "Up to " + naira(maxBudget)}</p>
+
+              <p className="mb-3 mt-8 text-[11px] uppercase tracking-[0.16em] text-[#5f6f64]">Bedrooms</p>
+              <div className="flex flex-wrap gap-2">
+                {BEDS.map((b) => (
+                  <button key={b} onClick={() => setBeds(b)} className={`h-12 min-w-[56px] border px-4 text-[15px] ${beds === b ? "border-[#14372e] bg-[#14372e] text-[#f3ede0]" : "border-[#e1dbca] bg-[#faf7ef]"}`}>
+                    {b === 0 ? "Any" : `${b}+`}
+                  </button>
+                ))}
+              </div>
+
+              <p className="mb-3 mt-8 text-[11px] uppercase tracking-[0.16em] text-[#5f6f64]">Verified agents only</p>
+              <div className="flex items-center justify-between pb-8">
+                <span className="text-[16px]">Show only verified listings</span>
+                <button
+                  role="switch"
+                  aria-checked={onlyVerified}
+                  onClick={() => setOnlyVerified(!onlyVerified)}
+                  className={`relative h-8 w-14 rounded-full ${onlyVerified ? "bg-[#14372e]" : "bg-[#ddd6c4]"}`}
+                >
+                  <span className={`absolute top-1 h-6 w-6 rounded-full bg-[#faf7ef] transition-all ${onlyVerified ? "left-7" : "left-1"}`} />
+                </button>
+              </div>
+            </div>
+            <div className="border-t border-[#ddd6c4] bg-[#faf7ef] p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
+              <button onClick={() => setSheet(false)} className="h-14 w-full bg-[#14372e] text-[12px] uppercase tracking-[0.2em] text-[#f3ede0]">
+                {loading ? "Searching…" : `Show ${shown.length} home${shown.length === 1 ? "" : "s"}`}
+              </button>
+            </div>
           </div>
         )}
       </main>

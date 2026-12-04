@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Mail, Lock } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { Logo } from "@/components/light/Nav";
 
 export default function AdminLogin() {
   const router = useRouter();
@@ -28,18 +28,23 @@ export default function AdminLogin() {
     router.push("/admin");
   }
 
-  const box = "flex h-14 items-center gap-3 rounded-xl border border-white/10 bg-white/5 px-4";
-  const inp = "w-full bg-transparent text-white outline-none placeholder:text-white/50";
-
   return (
-    <div className="grid min-h-screen place-items-center bg-[#04100f] px-6 text-white">
-      <form onSubmit={submit} className="w-full max-w-md space-y-4 rounded-3xl border border-white/10 bg-white/5 p-8">
-        <p className="text-2xl font-extrabold tracking-widest">Abode NG <span className="ml-2 rounded-md bg-[#19f5c0] px-2 py-0.5 text-xs font-semibold tracking-normal text-black">ADMIN</span></p>
-        <p className="text-white/60">Restricted area. Sign in with your admin account.</p>
-        <div className={box}><Mail size={20} className="text-white/60" /><input className={inp} type="email" required placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} /></div>
-        <div className={box}><Lock size={20} className="text-white/60" /><input className={inp} type="password" required placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} /></div>
-        <button disabled={busy} className="h-14 w-full rounded-xl bg-[#19f5c0] text-lg font-semibold text-black disabled:opacity-60">{busy ? "Signing in..." : "Sign in"}</button>
-        {msg && <p className="text-sm text-red-400">{msg}</p>}
+    <div className="abode-light grid min-h-screen place-items-center px-6">
+      <form onSubmit={submit} className="w-full max-w-[480px] border border-[#e4dccb] bg-[#faf7ef] p-10">
+        <div className="flex items-center gap-4">
+          <Logo />
+          <span className="border border-[#3d6b50] px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#3d6b50]">Admin</span>
+        </div>
+        <h1 className="serif mt-10 text-5xl leading-none text-[#13372d]">Admin <span className="acc">login</span></h1>
+        <p className="mt-4 text-[16px] text-[#6b7a70]">Restricted area. Sign in with your admin account.</p>
+
+        <label className="label mb-2 mt-9 block">Email</label>
+        <input className="field h-14 w-full rounded-[3px] px-5" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+        <label className="label mb-2 mt-5 block">Password</label>
+        <input className="field h-14 w-full rounded-[3px] px-5" type="password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+
+        <button disabled={busy} className="btn-dark mt-8 h-[60px] w-full rounded-[3px] disabled:opacity-60">{busy ? "Signing in..." : "Sign in"}</button>
+        {msg && <p className="mt-5 text-sm text-[#a4472f]">{msg}</p>}
       </form>
     </div>
   );

@@ -44,40 +44,40 @@ export default function VerificationQueue({ onDone }: { onDone?: () => void }) {
     onDone?.();
   }
 
-  if (loading) return <p className="text-white/60">Loading...</p>;
+  if (loading) return <p className="text-[#6b7a70]">Loading...</p>;
 
   return (
     <>
-      {err && <p className="rounded-xl border border-red-500/40 bg-red-500/10 p-4 text-sm text-red-300">{err}</p>}
-      {items.length === 0 && <div className="rounded-2xl border border-white/10 bg-white/5 p-10 text-center text-white/60">No pending verifications.</div>}
+      {err && <p className="border border-[#a4472f]/40 bg-[#a4472f]/5 p-4 text-sm text-[#a4472f]">{err}</p>}
+      {items.length === 0 && <p className="py-10 text-[#6b7a70]">No pending verifications.</p>}
       {items.map((r) => (
-        <div key={r.id} className="rounded-2xl border border-white/10 bg-[#0d1a19] p-5">
+        <div key={r.id} className="border border-[#e4dccb] bg-[#faf7ef] p-6">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <p className="font-bold">{r.agent?.full_name} <span className="font-normal text-white/50">· {r.id_type} · {when(r.created_at)}</span></p>
-              <p className="text-sm text-white/50">{r.agent?.phone}</p>
+              <p className="serif text-[24px] text-[#13372d]">{r.agent?.full_name} <span className="font-[family-name:var(--font-inter)] text-[14px] text-[#6b7a70]">· {r.id_type} · {when(r.created_at)}</span></p>
+              <p className="text-[14px] text-[#6b7a70]">{r.agent?.phone}</p>
             </div>
-            <div className="flex gap-2 text-sm">
-              <button onClick={() => decide(r, "approved")} className="rounded-lg bg-[#19f5c0] px-5 py-2 font-semibold text-black">Approve</button>
-              <button onClick={() => { const reason = window.prompt("Reason for rejecting (the agent will see this):"); if (reason) decide(r, "rejected", reason); }} className="rounded-lg border border-red-400/40 px-5 py-2 text-red-300">Reject</button>
+            <div className="flex gap-2 text-[11px] font-medium uppercase tracking-[0.16em]">
+              <button onClick={() => decide(r, "approved")} className="btn-dark h-11 rounded-[2px] px-6">Approve</button>
+              <button onClick={() => { const reason = window.prompt("Reason for rejecting (the agent will see this):"); if (reason) decide(r, "rejected", reason); }} className="h-11 rounded-[2px] border border-[#a4472f] px-6 text-[#a4472f]">Reject</button>
             </div>
           </div>
-          <div className="mt-4 grid gap-4 md:grid-cols-2">
+          <div className="mt-5 grid gap-5 md:grid-cols-2">
             {[["ID document", r.idUrl], ["Selfie holding ID", r.selfieUrl]].map(([t, u]) => (
               <div key={t as string}>
-                <p className="mb-2 text-sm text-white/60">{t}</p>
+                <p className="label mb-2">{t}</p>
                 {u ? (
                   <a href={u as string} target="_blank" rel="noreferrer">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={u as string} alt={t as string} className="max-h-96 w-full rounded-xl bg-black object-contain" />
+                    <img src={u as string} alt={t as string} className="max-h-96 w-full bg-[#e8e1d0] object-contain" />
                   </a>
                 ) : (
-                  <p className="text-sm text-red-300">Could not load image.</p>
+                  <p className="text-sm text-[#a4472f]">Could not load image.</p>
                 )}
               </div>
             ))}
           </div>
-          <p className="mt-3 text-xs text-white/40">Both images are deleted as soon as you decide.</p>
+          <p className="mt-4 text-[12px] text-[#6b7a70]">Both images are deleted as soon as you decide.</p>
         </div>
       ))}
     </>
