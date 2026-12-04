@@ -38,7 +38,7 @@ export default function Home() {
       .eq("status", "available")
       .gte("last_confirmed_at", new Date(Date.now() - 30 * 86400000).toISOString())
       .order("created_at", { ascending: false })
-      .limit(3)
+      .limit(12)
       .then(({ data }: any) => setItems(data ?? []));
   }, []);
 
@@ -56,7 +56,10 @@ export default function Home() {
     if (ready && !me) { e.preventDefault(); router.push("/login?tab=register"); }
   }
 
-  const top = items[0];
+  const has = (l: any) => (l.listing_photos ?? []).length > 0;
+  const top = items.find(has) ?? items[0];
+  const heroPhoto = top ? [...(top.listing_photos ?? [])].sort((a: any, b: any) => a.position - b.position)[0] : null;
+  const homes = items.slice(0, 3);
   const agentHref = me?.role === "agent" ? "/dashboard/new" : "/login?tab=register";
 
   return (
@@ -111,7 +114,13 @@ export default function Home() {
         </div>
 
         <div className="relative mx-auto w-full max-w-[560px] lg:ml-auto">
-          <img src="/house-illustration.svg" alt="" className="w-full" />
+          {heroPhoto ? (
+            <div className="aspect-[4/5] overflow-hidden rounded-t-[999px]">
+              <img src={heroPhoto.image_url} alt={top.title} className="h-full w-full object-cover" />
+            </div>
+          ) : (
+            <img src="/house-illustration.svg" alt="" className="w-full" />
+          )}
           {top && (
             <div className="absolute bottom-6 left-0 bg-[#faf7ef] px-6 py-5">
               <p className="label !text-[#3d6b50]">{top.profiles?.is_verified ? "Verified agent" : "New listing"}</p>
@@ -139,11 +148,11 @@ export default function Home() {
             View all homes <ArrowRight size={13} />
           </Link>
         </div>
-        {items.length === 0 ? (
+        {homes.length === 0 ? (
           <p className="text-[#6b7a70]">New homes will appear here soon.</p>
         ) : (
           <div className="grid gap-x-8 gap-y-14 md:grid-cols-3">
-            {items.map((l) => <HomeCard key={l.id} l={l} tall onClick={gate} />)}
+            {homes.map((l) => <HomeCard key={l.id} l={l} tall onClick={gate} />)}
           </div>
         )}
       </section>

@@ -57,6 +57,21 @@ export default function LoginPage() {
   const [message, setMessage] = useState("");
   const [isError, setIsError] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [photo, setPhoto] = useState("");
+
+  useEffect(() => {
+    createClient()
+      .from("listings")
+      .select("listing_photos(image_url,position)")
+      .eq("status", "available")
+      .order("created_at", { ascending: false })
+      .limit(12)
+      .then(({ data }: any) => {
+        const l = (data ?? []).find((x: any) => (x.listing_photos ?? []).length > 0);
+        const p = l ? [...l.listing_photos].sort((a: any, b: any) => a.position - b.position)[0] : null;
+        if (p) setPhoto(p.image_url);
+      });
+  }, []);
 
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get("tab") === "register") setTab("register");
@@ -127,7 +142,15 @@ export default function LoginPage() {
         <div className="font-[family-name:var(--font-serif)] text-[26px] tracking-[0.38em] text-[#f3ede0]">
           ABODE <sup className="ml-1 align-super text-[10px] tracking-[0.2em] text-[#8fb09a]">NG</sup>
         </div>
-        <div className="flex justify-center"><House /></div>
+        <div className="flex justify-center">
+          {photo ? (
+            <div className="aspect-[4/5] w-full max-w-[440px] overflow-hidden rounded-t-[999px]">
+              <img src={photo} alt="" className="h-full w-full object-cover" />
+            </div>
+          ) : (
+            <House />
+          )}
+        </div>
         <div>
           <p className="font-[family-name:var(--font-serif)] text-[44px] leading-[1.1] text-[#f3ede0]">
             Live better, in a home you can <em className="text-[#9cb8a3]">trust.</em>
