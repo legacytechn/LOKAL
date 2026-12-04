@@ -8,3 +8,20 @@ html, body {
 body {
   font-family: var(--font-geist-sans), system-ui, sans-serif;
 }
+
+/* Light theme (new design) */
+.abode-light {
+  background: #f3ede0;
+  color: #1a2b24;
+  font-family: var(--font-inter), system-ui, sans-serif;
+}
+.abode-light .serif { font-family: var(--font-crimson), Georgia, serif; }
+.abode-light .acc { font-style: italic; color: #3d6b50; }
+.abode-light .eyebrow { font-size: 11px; letter-spacing: 0.25em; font-weight: 600; text-transform: uppercase; color: #3d6b50; }
+.abode-light .label { font-size: 10px; letter-spacing: 0.2em; font-weight: 600; text-transform: uppercase; color: #6b7a70; }
+.abode-light .btn-dark { background: #13372d; color: #f3ede0; font-size: 12px; letter-spacing: 0.18em; font-weight: 500; text-transform: uppercase; }
+.abode-light .btn-dark:hover { background: #0e2a22; }
+.abode-light .btn-line { border: 1px solid #f3ede0; color: #f3ede0; font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; }
+.abode-light .field { background: #faf7ef; border: 1px solid #e4dccb; color: #1a2b24; outline: none; }
+.abode-light .field:focus { border-color: #13372d; }
+.abode-light .wrap { margin-left: auto; margin-right: auto; width: 100%; max-width: 1280px; padding-left: 24px; padding-right: 24px; }

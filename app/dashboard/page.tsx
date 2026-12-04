@@ -2,10 +2,9 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { Plus, Pencil, RefreshCw, AlertTriangle, MapPin } from "lucide-react";
+import { Plus, RefreshCw, ArrowRight } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
+import Light from "@/components/light/Page";
 
 type Filter = "all" | "available" | "taken" | "expired";
 const DAY = 86_400_000;
@@ -16,9 +15,9 @@ const effStatus = (l: any): "available" | "taken" | "expired" =>
   l.status === "available" && daysLeft(l) <= 0 ? "expired" : l.status;
 
 const badge = {
-  available: "border-[#19f5c0]/40 bg-[#19f5c0]/10 text-[#19f5c0]",
-  taken: "border-indigo-400/40 bg-indigo-400/10 text-indigo-300",
-  expired: "border-red-400/40 bg-red-400/10 text-red-300",
+  available: "border-[#3d6b50] text-[#3d6b50]",
+  taken: "border-[#13372d] text-[#13372d]",
+  expired: "border-[#a4472f] text-[#a4472f]",
 };
 
 export default function Dashboard() {
@@ -69,19 +68,22 @@ export default function Dashboard() {
   };
   const shown = filter === "all" ? items : items.filter((l) => effStatus(l) === filter);
 
-  const pill = (f: Filter, text: string) => (
-    <button key={f} onClick={() => setFilter(f)} className={`rounded-xl border px-4 py-2 text-sm ${filter === f ? "border-[#19f5c0] bg-[#19f5c0] font-semibold text-black" : "border-white/10 text-white/80"}`}>
+  const tab = (f: Filter, text: string) => (
+    <button
+      key={f}
+      onClick={() => setFilter(f)}
+      className={`-mb-px pb-4 text-[12px] font-medium uppercase tracking-[0.18em] ${filter === f ? "border-b-2 border-[#13372d] text-[#13372d]" : "text-[#6b7a70] hover:text-[#13372d]"}`}
+    >
       {text}
     </button>
   );
 
   return (
-    <div className="min-h-screen bg-[#04100f] text-white" style={{ backgroundImage: "radial-gradient(60% 40% at 0% 0%, rgba(25,245,192,0.14), transparent)" }}>
-      <Navbar />
-      <main className="mx-auto max-w-7xl px-6">
-        {state === "checking" && <p className="text-white/60">Loading your dashboard...</p>}
+    <Light>
+      <div className="wrap pb-28">
+        {state === "checking" && <p className="py-10 text-[#6b7a70]">Loading your dashboard...</p>}
         {(state === "loggedout" || state === "notagent") && (
-          <div className="rounded-2xl border border-white/10 bg-white/5 p-8 text-white/70">
+          <div className="border border-[#e4dccb] bg-[#faf7ef] p-8 text-[#4a5a50]">
             {state === "loggedout" ? "You are not logged in. Log in on the home page, then come back." : "This area is for agents only."}
           </div>
         )}
@@ -89,88 +91,93 @@ export default function Dashboard() {
         {state === "ok" && (
           <>
             {!verified && (
-              <div className="mb-8 flex flex-col items-start justify-between gap-4 rounded-2xl border border-amber-400/40 bg-amber-400/5 p-5 sm:flex-row sm:items-center">
-                <div className="flex items-center gap-4">
-                  <div className="grid h-12 w-12 shrink-0 place-items-center rounded-xl border border-amber-400/40 bg-amber-400/10 text-amber-300"><AlertTriangle size={22} /></div>
-                  <div>
-                    <p className="text-lg font-bold">Verify your account to earn the ✓ Verified badge</p>
-                    <p className="text-sm text-white/60">Verified agents get more trust and enquiries. Upload a valid government ID and we will review it within 24 hours.</p>
-                  </div>
+              <div className="mb-14 flex flex-col items-start justify-between gap-5 border border-[#e4dccb] border-l-[3px] border-l-[#3d6b50] bg-[#faf7ef] px-9 py-7 sm:flex-row sm:items-center">
+                <div>
+                  <p className="serif text-[26px] text-[#13372d]">Verify your account to earn the verified badge</p>
+                  <p className="mt-1 text-[14px] text-[#6b7a70]">Upload a valid government ID and we will review it within 24 hours. Verified agents earn more trust and enquiries.</p>
                 </div>
-                <Link href="/dashboard/verify" className="rounded-xl bg-amber-400 px-5 py-3 font-semibold text-black">Submit your ID →</Link>
+                <Link href="/dashboard/verify" className="btn-dark inline-flex h-[54px] shrink-0 items-center gap-3 rounded-[3px] px-8">
+                  Submit your ID <ArrowRight size={14} />
+                </Link>
               </div>
             )}
 
-            <div className="flex flex-wrap items-start justify-between gap-4">
+            <div className="flex flex-wrap items-end justify-between gap-6">
               <div>
-                <h1 className="text-5xl font-extrabold">Your <span className="text-[#19f5c0]">listings</span></h1>
-                <p className="mt-2 text-white/60">Manage your homes and keep them fresh. Listings expire after 30 days unless you confirm they are still available.</p>
+                <p className="eyebrow mb-5">Agent dashboard</p>
+                <h1 className="serif text-6xl leading-none text-[#13372d] md:text-7xl">
+                  Your <span className="acc">listings</span>
+                </h1>
+                <p className="mt-6 text-[16px] text-[#6b7a70]">Listings expire after 30 days unless you confirm they are still available.</p>
               </div>
-              <Link href="/dashboard/new" className="flex items-center gap-2 rounded-xl bg-[#19f5c0] px-6 py-4 font-semibold text-black"><Plus size={18} /> Add listing</Link>
+              <Link href="/dashboard/new" className="btn-dark inline-flex h-[60px] items-center gap-3 rounded-[3px] px-10">
+                <Plus size={14} /> Add listing
+              </Link>
             </div>
 
-            <div className="mt-8 grid gap-4 md:grid-cols-3">
+            <div className="mt-14 grid grid-cols-3 border-t border-[#13372d]">
               {[
-                { n: counts.available, t: "Active listings", s: "Visible to house seekers", c: "bg-[#19f5c0]" },
-                { n: counts.taken, t: "Taken", s: "Rented or sold", c: "bg-indigo-300" },
-                { n: counts.expired, t: "Expired", s: "Confirm to bring them back", c: "bg-red-400" },
-              ].map((x) => (
-                <div key={x.t} className="flex items-center justify-between rounded-2xl border border-white/10 bg-white/5 p-5">
-                  <div className="flex items-center gap-4">
-                    <span className="text-5xl font-extrabold text-[#19f5c0]">{x.n}</span>
-                    <div><p className="font-bold">{x.t}</p><p className="text-sm text-white/60">{x.s}</p></div>
-                  </div>
-                  <span className={`h-3 w-3 rounded-full ${x.c}`} />
+                [counts.available, "Active listings"],
+                [counts.taken, "Taken"],
+                [counts.expired, "Expired"],
+              ].map(([n, t], i) => (
+                <div key={t as string} className={`border-b border-[#e0d8c6] py-8 ${i > 0 ? "border-l pl-4 sm:pl-8" : ""}`}>
+                  <p className="serif text-5xl text-[#13372d]">{n}</p>
+                  <p className="label mt-3">{t}</p>
                 </div>
               ))}
             </div>
 
-            <div className="mt-8 flex flex-wrap gap-3">
-              {pill("all", `All (${items.length})`)}
-              {pill("available", `Available (${counts.available})`)}
-              {pill("taken", `Taken (${counts.taken})`)}
-              {pill("expired", `Expired (${counts.expired})`)}
+            <div className="mt-12 flex flex-wrap gap-x-9 gap-y-2 border-b border-[#e0d8c6]">
+              {tab("all", `All (${items.length})`)}
+              {tab("available", `Available (${counts.available})`)}
+              {tab("taken", `Taken (${counts.taken})`)}
+              {tab("expired", `Expired (${counts.expired})`)}
             </div>
 
-            {err && <p className="mt-4 rounded-xl border border-red-500/40 bg-red-500/10 p-4 text-sm text-red-300">{err}</p>}
+            {err && <p className="mt-6 border border-[#a4472f]/40 bg-[#a4472f]/5 p-4 text-sm text-[#a4472f]">{err}</p>}
 
-            <div className="mt-6 space-y-4">
-              {shown.length === 0 && (
-                <div className="rounded-2xl border border-white/10 bg-white/5 p-10 text-center text-white/60">No listings here yet.</div>
-              )}
+            <div>
+              {shown.length === 0 && <p className="py-14 text-center text-[#6b7a70]">No listings here yet.</p>}
               {shown.map((l) => {
                 const st = effStatus(l);
                 const photo = [...(l.listing_photos ?? [])].sort((a: any, b: any) => a.position - b.position)[0];
                 const left = daysLeft(l);
                 return (
-                  <div key={l.id} className="flex flex-col gap-4 rounded-2xl border border-white/10 bg-[#0d1a19] p-4 lg:flex-row lg:items-center">
-                    <div className="h-28 w-full shrink-0 overflow-hidden rounded-xl bg-gradient-to-br from-[#0f4d44] to-[#0a1f2e] lg:w-48">
-                      {photo && (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={photo.image_url} alt={l.title} className="h-full w-full object-cover" />
-                      )}
+                  <div key={l.id} className="grid items-center gap-6 border-b border-[#e0d8c6] py-8 lg:grid-cols-[208px_1fr_220px_280px]">
+                    <div className="h-[140px] w-full overflow-hidden bg-[#dcddca] lg:w-[208px]">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={photo ? photo.image_url : "/house-illustration.svg"} alt={l.title} className="h-full w-full object-cover" />
                     </div>
 
-                    <div className="flex-1">
-                      <Link href={`/listing/${l.id}`} className="text-xl font-bold hover:text-[#19f5c0]">{l.title}</Link>
-                      <p className="mt-1 flex items-center gap-1 text-sm text-white/50"><MapPin size={14} />{[l.address_note, l.area].filter(Boolean).join(", ")}</p>
-                      <p className="mt-2 text-2xl font-extrabold">{naira(l.price_per_year)}<span className="ml-1 text-sm font-normal text-white/50">{l.type === "rent" ? "/ year" : ""}</span></p>
+                    <div>
+                      <Link href={`/listing/${l.id}`} className="serif text-[28px] leading-tight text-[#13372d] hover:underline">{l.title}</Link>
+                      <p className="mt-1 text-[14px] text-[#6b7a70]">{[l.address_note, l.area].filter(Boolean).join(", ")}</p>
+                      <p className="mt-3 text-[17px] font-medium text-[#13372d]">
+                        {naira(l.price_per_year)}
+                        <span className="ml-1 text-[14px] font-normal text-[#6b7a70]">{l.type === "rent" ? "/ year" : ""}</span>
+                      </p>
                     </div>
 
-                    <div className="text-center lg:w-44">
-                      <span className={`inline-block rounded-full border px-3 py-1 text-sm font-semibold capitalize ${badge[st]}`}>{st}</span>
-                      <p className={`mt-2 text-sm ${st === "expired" ? "text-red-300" : st === "available" && left <= 7 ? "text-amber-300" : "text-white/50"}`}>
+                    <div className="lg:text-right">
+                      <span className={`inline-block border px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] ${badge[st]}`}>{st}</span>
+                      <p className={`mt-3 text-[14px] ${st === "expired" ? "text-[#a4472f]" : st === "available" && left <= 7 ? "text-[#b0761f]" : "text-[#6b7a70]"}`}>
                         {st === "available" && `Expires in ${left} day${left === 1 ? "" : "s"}`}
                         {st === "expired" && (l.status === "expired" ? "Expired" : `Expired ${-left} day${-left === 1 ? "" : "s"} ago`)}
                         {st === "taken" && "Marked as taken"}
                       </p>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-2 text-sm lg:w-[26rem]">
-                      <Link href={`/dashboard/edit/${l.id}`} className="flex items-center justify-center gap-1 rounded-lg border border-white/15 py-2"><Pencil size={14} /> Edit</Link>
-                      <button disabled={st === "taken"} onClick={() => update(l.id, { status: "taken" })} className="rounded-lg border border-white/15 py-2 disabled:opacity-40">Mark as taken</button>
-                      <button onClick={() => update(l.id, { status: "available", last_confirmed_at: new Date().toISOString() })} className={`flex items-center justify-center gap-2 whitespace-nowrap rounded-lg border py-2 ${st === "expired" ? "border-[#19f5c0] bg-[#19f5c0] font-semibold text-black" : "border-[#19f5c0]/50 text-[#19f5c0]"}`}><RefreshCw size={14} className="shrink-0" /> Confirm still available</button>
-                      <button onClick={() => remove(l.id)} className="rounded-lg border border-red-400/40 py-2 text-red-300">Delete</button>
+                    <div className="grid grid-cols-2 gap-2 text-[11px] font-medium uppercase tracking-[0.14em]">
+                      <Link href={`/dashboard/edit/${l.id}`} className="flex h-11 items-center justify-center rounded-[2px] border border-[#e4dccb] bg-[#faf7ef] text-[#13372d]">Edit</Link>
+                      <button disabled={st === "taken"} onClick={() => update(l.id, { status: "taken" })} className="h-11 rounded-[2px] border border-[#e4dccb] bg-[#faf7ef] text-[#13372d] disabled:text-[#a9b3ab]">Mark as taken</button>
+                      <button
+                        onClick={() => update(l.id, { status: "available", last_confirmed_at: new Date().toISOString() })}
+                        className={`col-span-2 flex h-11 items-center justify-center gap-2 rounded-[2px] border ${st === "expired" ? "border-[#13372d] bg-[#13372d] text-[#f3ede0]" : "border-[#3d6b50] text-[#3d6b50]"}`}
+                      >
+                        <RefreshCw size={12} className="shrink-0" /> Confirm still available
+                      </button>
+                      <button onClick={() => remove(l.id)} className="col-span-2 h-11 rounded-[2px] border border-[#e4dccb] bg-[#faf7ef] text-[#a4472f]">Delete</button>
                     </div>
                   </div>
                 );
@@ -178,8 +185,7 @@ export default function Dashboard() {
             </div>
           </>
         )}
-      </main>
-      <Footer />
-    </div>
+      </div>
+    </Light>
   );
 }

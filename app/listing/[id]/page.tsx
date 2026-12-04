@@ -3,15 +3,16 @@
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { Heart, Share2, MapPin, Phone, MessageCircle, MessageSquare, Check, Flag } from "lucide-react";
+import { Heart } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
+import Light from "@/components/light/Page";
+import HomeCard from "@/components/light/HomeCard";
 import Avatar from "@/components/Avatar";
 
 const naira = (n: number) => `₦${Number(n).toLocaleString("en-NG")}`;
 const sortPhotos = (p: any[] = []) => [...p].sort((a, b) => a.position - b.position);
 const REASONS = ["Fake listing", "Already taken", "Wrong price or details", "Suspicious agent", "Other"];
+const FALLBACK = "/house-illustration.svg";
 
 function ListingPage() {
   const { id } = useParams<{ id: string }>();
@@ -32,7 +33,7 @@ function ListingPage() {
       const supabase = createClient();
       const { data, error } = await supabase
         .from("listings")
-        .select("*, profiles!listings_agent_id_fkey(id,full_name,phone,is_verified,avatar_url), listing_photos(image_url,position)")
+        .select("*, profiles!listings_agent_id_fkey(id,full_name,phone,is_verified,avatar_url,company_name), listing_photos(image_url,position)")
         .eq("id", id)
         .single();
       if (error || !data) return setState("missing");
@@ -44,7 +45,7 @@ function ListingPage() {
 
       const { data: sim } = await supabase
         .from("listings")
-        .select("id,title,area,type,price_per_year,listing_photos(image_url,position)")
+        .select("id,title,area,address_note,type,bedrooms,bathrooms,price_per_year,agent_fee,legal_fee,agreement_fee,profiles!listings_agent_id_fkey(is_verified),listing_photos(image_url,position)")
         .eq("area", data.area).eq("status", "available").neq("id", data.id).limit(3);
       setSimilar(sim ?? []);
 
@@ -58,7 +59,7 @@ function ListingPage() {
   }, [id]);
 
   async function startChat() {
-    if (!userId) return router.push("/?tab=register");
+    if (!userId) return router.push("/login?tab=register");
     const supabase = createClient();
     const { data: existing } = await supabase.from("conversations").select("id").eq("listing_id", id).eq("user_id", userId).maybeSingle();
     let cid = existing?.id;
@@ -71,7 +72,7 @@ function ListingPage() {
   }
 
   async function toggleFav() {
-    if (!userId) return router.push("/?tab=register");
+    if (!userId) return router.push("/login?tab=register");
     const supabase = createClient();
     if (fav) await supabase.from("favorites").delete().eq("user_id", userId).eq("listing_id", id);
     else await supabase.from("favorites").insert({ user_id: userId, listing_id: id });
@@ -86,211 +87,198 @@ function ListingPage() {
   }
 
   async function sendReport() {
-    if (!userId) { setReporting(false); return router.push("/?tab=register"); }
+    if (!userId) { setReporting(false); return router.push("/login?tab=register"); }
     const { error } = await createClient().from("reports").insert({ listing_id: id, reporter_id: userId, reason });
     setReporting(false);
     setMsg(error ? error.message : "Thanks. We will review this listing.");
   }
 
-  const shell = (children: React.ReactNode) => (
-    <div className="min-h-screen bg-[#04100f] text-white" style={{ backgroundImage: "radial-gradient(60% 40% at 0% 0%, rgba(25,245,192,0.14), transparent)" }}>
-      <Navbar />
-      <main className="mx-auto max-w-7xl px-6">{children}</main>
-      <Footer />
-    </div>
-  );
-
-  if (state === "loading") return shell(<p className="text-white/60">Loading...</p>);
+  if (state === "loading") return <Light><div className="wrap py-20 text-[#6b7a70]">Loading...</div></Light>;
   if (state === "missing")
-    return shell(
-      <div className="rounded-2xl border border-white/10 bg-white/5 p-10 text-center text-white/70">
-        This listing is not available anymore. <Link href="/browse" className="text-[#19f5c0]">Browse homes</Link>
-      </div>
+    return (
+      <Light>
+        <div className="wrap py-20 text-[#4a5a50]">
+          This listing is not available anymore. <Link href="/browse" className="border-b border-[#13372d] text-[#13372d]">Browse homes</Link>
+        </div>
+      </Light>
     );
 
   const photos = sortPhotos(l.listing_photos);
-  const main = photos[active];
+  const main = photos[active]?.image_url ?? FALLBACK;
+  const side = photos.map((p, i) => ({ p, i })).filter((x) => x.i !== active).slice(0, 2);
   const agent = l.profiles;
   const fees = [
     { label: l.type === "rent" ? "Annual rent" : "Sale price", v: Number(l.price_per_year) },
     { label: "Agent fee", v: Number(l.agent_fee) },
     { label: "Legal fee", v: Number(l.legal_fee) },
-    { label: "Agreement / other fee", v: Number(l.agreement_fee) },
+    { label: "Agreement and other fee", v: Number(l.agreement_fee) },
   ].filter((r, i) => i === 0 || r.v > 0);
   const total = fees.reduce((a, r) => a + r.v, 0);
   const days = Math.floor((Date.now() - new Date(l.created_at).getTime()) / 86_400_000);
   const digits = (agent?.phone ?? "").replace(/\D/g, "");
   const wa = digits.startsWith("0") ? "234" + digits.slice(1) : digits;
-  const initials = (agent?.full_name ?? "A").split(" ").map((w: string) => w[0]).slice(0, 2).join("").toUpperCase();
+  const outline = "flex h-[56px] items-center justify-center rounded-[3px] border border-[#13372d] text-[12px] font-medium uppercase tracking-[0.18em] text-[#13372d]";
 
-  return shell(
-    <>
-      <p className="text-sm text-white/60">
-        <Link href="/browse">Browse Homes</Link> › {l.area} › <span className="text-white">{l.title}</span>
-      </p>
+  const stats = [
+    [l.bedrooms, "Bedrooms"],
+    [l.bathrooms, "Bathrooms"],
+    [l.property_type, "Property type"],
+    [l.type === "rent" ? "Yearly" : "Sale", l.type === "rent" ? "Rent term" : "Listing"],
+  ].filter(([v]) => v != null && v !== "");
 
-      {/* gallery */}
-      <div className="mt-4 grid gap-3 lg:grid-cols-[2fr_1fr_1fr]">
-        <div className="relative h-72 overflow-hidden rounded-2xl bg-gradient-to-br from-[#0f4d44] to-[#0a1f2e] lg:row-span-2 lg:h-[472px]">
-          {main && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={main.image_url} alt={l.title} className="h-full w-full object-cover" />
-          )}
-          <div className="absolute left-4 top-4 flex gap-2">
-            <span className="rounded-lg bg-black/70 px-3 py-1 text-sm font-semibold">For {l.type}</span>
-            {agent?.is_verified && <span className="flex items-center gap-1 rounded-lg bg-[#19f5c0] px-3 py-1 text-sm font-semibold text-black"><Check size={14} /> Verified agent</span>}
-          </div>
-        </div>
-        {photos.slice(0, 4).map((p, i) => (
-          <button key={p.image_url} onClick={() => setActive(i)} className={`hidden h-[230px] overflow-hidden rounded-2xl lg:block ${active === i ? "ring-2 ring-[#19f5c0]" : ""}`}>
+  return (
+    <Light>
+      <div className="wrap pb-28">
+        <p className="text-[13px] text-[#6b7a70]">
+          <Link href="/browse" className="hover:text-[#13372d]">Browse Homes</Link> / {l.area} / <span className="text-[#13372d]">{l.title}</span>
+        </p>
+
+        <div className={`mt-5 grid gap-4 ${side.length ? "lg:grid-cols-[2fr_1fr]" : ""}`}>
+          <div className="relative h-[320px] overflow-hidden bg-[#dcddca] lg:h-[540px]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={p.image_url} alt="" className="h-full w-full object-cover" />
-          </button>
-        ))}
-      </div>
-      {photos.length > 1 && (
-        <div className="mt-3 flex gap-2 overflow-x-auto lg:hidden">
-          {photos.map((p, i) => (
-            <button key={p.image_url} onClick={() => setActive(i)} className={`h-16 w-24 shrink-0 overflow-hidden rounded-lg ${active === i ? "ring-2 ring-[#19f5c0]" : ""}`}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={p.image_url} alt="" className="h-full w-full object-cover" />
-            </button>
-          ))}
-        </div>
-      )}
-
-      {l.video_url && (
-        <div className="mt-6">
-          <p className="mb-3 text-lg font-bold text-[#19f5c0]">Video tour</p>
-          <video src={l.video_url} controls playsInline preload="metadata" className="max-h-[520px] w-full rounded-2xl bg-black" />
-        </div>
-      )}
-
-      <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_380px]">
-        {/* left */}
-        <section>
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <h1 className="text-4xl font-extrabold">{l.title}</h1>
-              <p className="mt-2 flex items-center gap-2 text-white/60"><MapPin size={16} className="text-[#19f5c0]" />{[l.address_note, l.area, "Kaduna"].filter(Boolean).join(", ")}</p>
-            </div>
-            <div className="flex gap-2">
-              <button onClick={toggleFav} className="grid h-12 w-12 place-items-center rounded-xl border border-white/15"><Heart size={20} className={fav ? "fill-[#19f5c0] text-[#19f5c0]" : ""} /></button>
-              <button onClick={share} className="grid h-12 w-12 place-items-center rounded-xl border border-white/15"><Share2 size={20} /></button>
-            </div>
-          </div>
-          {msg && <p className="mt-3 text-sm text-[#19f5c0]">{msg}</p>}
-
-          <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
-            {[
-              [l.bedrooms ?? "-", "Bedrooms"],
-              [l.bathrooms ?? "-", "Bathrooms"],
-              [l.property_type ?? "-", "Property type"],
-              [days === 0 ? "Today" : `${days} day${days === 1 ? "" : "s"}`, "Listed"],
-            ].map(([v, t]) => (
-              <div key={t as string} className="rounded-2xl border border-white/10 bg-white/5 p-4">
-                <p className="text-2xl font-bold">{v}</p>
-                <p className="text-sm text-white/60">{t}</p>
-              </div>
-            ))}
-          </div>
-
-          {l.description && (
-            <>
-              <h2 className="mt-8 text-xl font-bold">About this home</h2>
-              <p className="mt-2 whitespace-pre-line leading-relaxed text-white/70">{l.description}</p>
-            </>
-          )}
-        </section>
-
-        {/* right */}
-        <aside className="space-y-5">
-          <div className="rounded-2xl border border-white/10 bg-white/5 p-6">
-            <p className="text-4xl font-extrabold">{naira(l.price_per_year)}<span className="ml-2 text-base font-normal text-white/60">{l.type === "rent" ? "/ year" : ""}</span></p>
-            <p className="mb-3 mt-5 font-semibold">Total move-in cost</p>
-            {fees.map((r) => (
-              <div key={r.label} className="flex justify-between border-b border-white/10 py-2 text-sm">
-                <span className="text-white/70">{r.label}</span><span className="font-semibold">{naira(r.v)}</span>
-              </div>
-            ))}
-            <div className="mt-4 flex items-center justify-between rounded-xl border border-[#19f5c0]/40 bg-[#19f5c0]/10 px-4 py-3">
-              <span>You pay upfront</span><span className="text-xl font-bold text-[#19f5c0]">{naira(total)}</span>
-            </div>
-            <div className="mt-4 rounded-xl border border-amber-400/40 bg-amber-400/10 p-4 text-sm text-amber-100">
-              <p className="font-semibold">Stay safe</p>
-              <p className="mt-1 text-amber-100/80">Never pay any money before you have seen the home in person and met the agent. Abode NG will never ask you to pay through chat, and fees are only paid in person at signing. See something suspicious? Use Report this listing.</p>
-            </div>
-
-            <p className="mt-3 text-xs text-white/50">Fees are set by the agent. Confirm all amounts before paying.</p>
-          </div>
-
-          <div className="rounded-2xl border border-white/10 bg-white/5 p-6">
-            <div className="flex items-center gap-4">
-              <Avatar src={agent?.avatar_url} name={agent?.full_name} className="h-14 w-14 text-lg" />
-              <div>
-                <p className="flex items-center gap-2 font-bold"><Link href={`/agent/${agent?.id}`} className="hover:text-[#19f5c0]">{agent?.full_name ?? "Agent"}</Link>{agent?.is_verified && <span className="rounded-md bg-[#19f5c0] px-2 py-0.5 text-xs font-semibold text-black">Verified</span>}</p>
-                <p className="text-sm text-white/60">{agentCount} active listing{agentCount === 1 ? "" : "s"}</p>
-              </div>
-            </div>
-            {userId !== l.agent_id && (
-              <button onClick={startChat} className="mt-5 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#19f5c0] font-semibold text-black"><MessageSquare size={18} /> Message agent</button>
+            <img src={main} alt={l.title} className="h-full w-full object-cover" />
+            {agent?.is_verified && (
+              <span className="absolute bottom-4 left-4 bg-[#faf7ef] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#3d6b50]">Verified agent</span>
             )}
-            {digits ? (
-              <div className="mt-5 space-y-3">
-                <a href={`tel:${digits}`} className="flex h-12 items-center justify-center gap-2 rounded-xl border border-white/20 font-semibold"><Phone size={18} /> Call agent</a>
-                <a href={`https://wa.me/${wa}?text=${encodeURIComponent(`Hi, I saw "${l.title}" on Abode NG. Is it still available?`)}`} target="_blank" rel="noreferrer" className="flex h-12 items-center justify-center gap-2 rounded-xl bg-[#25d366] font-semibold text-black"><MessageCircle size={18} /> WhatsApp agent</a>
-              </div>
-            ) : (
-              <p className="mt-5 text-sm text-white/60">This agent has not added a phone number.</p>
-            )}
-            <Link href={`/agent/${agent?.id}`} className="mt-3 flex h-12 items-center justify-center rounded-xl border border-white/15">View agent profile</Link>
-            <p className="mt-4 text-center text-xs text-white/50">
-              Never pay before you inspect.{" "}
-              <button onClick={() => setReporting(true)} className="inline-flex items-center gap-1 text-red-300 underline"><Flag size={12} /> Report this listing</button>
-            </p>
           </div>
-
-          {reporting && (
-            <div className="rounded-2xl border border-white/10 bg-[#0d1a19] p-5">
-              <p className="mb-3 font-semibold">What is wrong with this listing?</p>
-              <select value={reason} onChange={(e) => setReason(e.target.value)} className="w-full rounded-xl border border-white/10 bg-[#0d1a19] px-4 py-3 outline-none">
-                {REASONS.map((r) => <option key={r}>{r}</option>)}
-              </select>
-              <div className="mt-3 flex gap-2">
-                <button onClick={sendReport} className="flex-1 rounded-xl bg-red-400 py-3 font-semibold text-black">Send report</button>
-                <button onClick={() => setReporting(false)} className="flex-1 rounded-xl border border-white/15 py-3">Cancel</button>
-              </div>
+          {side.length > 0 && (
+            <div className="hidden grid-rows-2 gap-4 lg:grid">
+              {side.map(({ p, i }) => (
+                <button key={p.image_url} onClick={() => setActive(i)} className="relative h-full overflow-hidden bg-[#dcddca]">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={p.image_url} alt="" className="h-full w-full object-cover" />
+                </button>
+              ))}
             </div>
           )}
-        </aside>
-      </div>
-
-      {similar.length > 0 && (
-        <section className="mt-14">
-          <h2 className="mb-4 text-2xl font-bold">Similar homes in {l.area}</h2>
-          <div className="grid gap-5 md:grid-cols-3">
-            {similar.map((s) => {
-              const ph = sortPhotos(s.listing_photos)[0];
-              return (
-                <Link key={s.id} href={`/listing/${s.id}`} className="overflow-hidden rounded-2xl border border-white/10 bg-[#0d1a19] hover:border-[#19f5c0]/50">
-                  <div className="h-40 bg-gradient-to-br from-[#0f4d44] to-[#0a1f2e]">
-                    {ph && (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={ph.image_url} alt="" className="h-full w-full object-cover" />
-                    )}
-                  </div>
-                  <div className="p-4">
-                    <p className="text-xl font-extrabold">{naira(s.price_per_year)}<span className="ml-1 text-sm font-normal text-white/60">{s.type === "rent" ? "/ year" : ""}</span></p>
-                    <p className="mt-1 font-semibold">{s.title}</p>
-                    <p className="text-sm text-white/50">{s.area}</p>
-                  </div>
-                </Link>
-              );
-            })}
+        </div>
+        {photos.length > 1 && (
+          <div className="mt-4 flex gap-3 overflow-x-auto">
+            {photos.map((p, i) => (
+              <button key={p.image_url} onClick={() => setActive(i)} className={`h-16 w-24 shrink-0 overflow-hidden ${active === i ? "outline outline-2 outline-[#13372d]" : "opacity-70"}`}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={p.image_url} alt="" className="h-full w-full object-cover" />
+              </button>
+            ))}
           </div>
-        </section>
-      )}
-    </>
+        )}
+
+        {l.video_url && (
+          <div className="mt-10">
+            <p className="label mb-3">Video tour</p>
+            <video src={l.video_url} controls playsInline preload="metadata" className="max-h-[520px] w-full bg-black" />
+          </div>
+        )}
+
+        <div className="mt-14 grid gap-14 lg:grid-cols-[1fr_440px]">
+          <section>
+            <p className="eyebrow mb-5">For {l.type} · Listed {days === 0 ? "today" : `${days} day${days === 1 ? "" : "s"} ago`}</p>
+            <h1 className="serif text-5xl leading-none text-[#13372d] md:text-7xl">{l.title}</h1>
+            <p className="mt-5 text-[17px] text-[#6b7a70]">{[l.address_note, l.area, l.state].filter(Boolean).join(", ")}</p>
+
+            {stats.length > 0 && (
+              <div className="mt-10 grid grid-cols-2 border-y border-[#e0d8c6] md:grid-cols-4">
+                {stats.map(([v, t], i) => (
+                  <div key={t as string} className={`py-6 ${i > 0 ? "md:border-l md:border-[#e0d8c6] md:pl-6" : ""}`}>
+                    <p className="serif text-[34px] capitalize text-[#13372d]">{v}</p>
+                    <p className="label mt-2">{t}</p>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {l.description && (
+              <>
+                <h2 className="serif mt-14 text-[34px] text-[#13372d]">About this home</h2>
+                <p className="mt-5 whitespace-pre-line text-[17px] leading-8 text-[#4a5a50]">{l.description}</p>
+              </>
+            )}
+          </section>
+
+          <aside className="space-y-6">
+            <div className="border border-[#e4dccb] bg-[#faf7ef] p-9">
+              <p className="serif text-[50px] leading-none text-[#13372d]">
+                {naira(l.price_per_year)}
+                <span className="ml-2 font-[family-name:var(--font-inter)] text-[14px] text-[#6b7a70]">{l.type === "rent" ? "/ year" : ""}</span>
+              </p>
+              <p className="label mb-3 mt-9">Total move-in cost</p>
+              {fees.map((r) => (
+                <div key={r.label} className="flex justify-between border-b border-[#e0d8c6] py-3 text-[15px] text-[#1a2b24]">
+                  <span>{r.label}</span><span className="font-medium">{naira(r.v)}</span>
+                </div>
+              ))}
+              <div className="mt-7 flex items-baseline justify-between">
+                <span className="label">You pay upfront</span>
+                <span className="serif text-[36px] text-[#13372d]">{naira(total)}</span>
+              </div>
+              <p className="mt-5 text-[13px] leading-6 text-[#6b7a70]">
+                Fees are set by the agent. Confirm all amounts before paying. Never pay any money before you have seen the home in person and met the agent. Abode NG will never ask you to pay through chat.
+              </p>
+            </div>
+
+            <div className="border border-[#e4dccb] bg-[#faf7ef] p-9">
+              <div className="flex items-center gap-4">
+                <Avatar src={agent?.avatar_url} name={agent?.full_name} tone="light" className="h-14 w-14 text-lg" />
+                <div>
+                  <Link href={`/agent/${agent?.id}`} className="serif text-[26px] leading-tight text-[#13372d] hover:underline">{agent?.full_name ?? "Agent"}</Link>
+                  <p className="mt-1 text-[12px] uppercase tracking-[0.14em] text-[#6b7a70]">
+                    {agent?.is_verified && <span className="mr-3 font-semibold text-[#3d6b50]">Verified</span>}
+                    {agent?.company_name || `${agentCount} active listing${agentCount === 1 ? "" : "s"}`}
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-7 space-y-3">
+                {userId !== l.agent_id && (
+                  <button onClick={startChat} className="btn-dark flex h-[64px] w-full items-center justify-center rounded-[3px] !text-[13px] !font-bold">Send a message</button>
+                )}
+                {digits && (
+                  <a href={`tel:${digits}`} className={outline}>Call agent</a>
+                )}
+                {digits && (
+                  <a href={`https://wa.me/${wa}?text=${encodeURIComponent(`Hi, I saw "${l.title}" on Abode NG. Is it still available?`)}`} target="_blank" rel="noreferrer" className={outline}>WhatsApp</a>
+                )}
+                {!digits && <p className="text-[14px] text-[#6b7a70]">This agent has not added a phone number.</p>}
+              </div>
+
+              <div className="mt-6 flex items-center justify-center gap-8 text-[11px] font-medium uppercase tracking-[0.16em] text-[#6b7a70]">
+                <button onClick={toggleFav} className="flex items-center gap-2 border-b border-[#6b7a70] pb-0.5">
+                  <Heart size={12} className={fav ? "fill-[#13372d] text-[#13372d]" : ""} /> {fav ? "Saved" : "Save"}
+                </button>
+                <button onClick={share} className="border-b border-[#6b7a70] pb-0.5">Share</button>
+                <button onClick={() => setReporting(true)} className="border-b border-[#a4472f] pb-0.5 text-[#a4472f]">Report listing</button>
+              </div>
+              {msg && <p className="mt-5 text-center text-[14px] text-[#3d6b50]">{msg}</p>}
+            </div>
+
+            {reporting && (
+              <div className="border border-[#e4dccb] bg-[#faf7ef] p-7">
+                <p className="serif mb-4 text-[22px] text-[#13372d]">What is wrong with this listing?</p>
+                <select value={reason} onChange={(e) => setReason(e.target.value)} className="field h-14 w-full rounded-[3px] px-4">
+                  {REASONS.map((r) => <option key={r}>{r}</option>)}
+                </select>
+                <div className="mt-4 grid grid-cols-2 gap-3">
+                  <button onClick={sendReport} className="btn-dark h-[52px] rounded-[3px]">Send report</button>
+                  <button onClick={() => setReporting(false)} className={outline}>Cancel</button>
+                </div>
+              </div>
+            )}
+          </aside>
+        </div>
+
+        {similar.length > 0 && (
+          <section className="mt-28">
+            <div className="mb-12 flex items-end justify-between gap-6">
+              <h2 className="serif text-5xl text-[#13372d]">Similar homes</h2>
+              <Link href="/browse" className="label border-b border-[#13372d] pb-1 !text-[#13372d]">View all</Link>
+            </div>
+            <div className="grid gap-x-8 gap-y-14 md:grid-cols-3">
+              {similar.map((s) => <HomeCard key={s.id} l={s} />)}
+            </div>
+          </section>
+        )}
+      </div>
+    </Light>
   );
 }
 

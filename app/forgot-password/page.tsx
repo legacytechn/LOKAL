@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { KeyRound, Mail, ArrowRight, ArrowLeft } from "lucide-react";
+import { KeyRound, ArrowRight, ArrowLeft } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import Shell from "@/components/Shell";
+import Light from "@/components/light/Page";
 
 export default function Forgot() {
   const [email, setEmail] = useState("");
@@ -23,23 +23,39 @@ export default function Forgot() {
   }
 
   return (
-    <Shell narrow>
-      <div className="mt-10 rounded-3xl border border-white/10 bg-white/5 p-8 backdrop-blur-xl">
-        <div className="mb-6 grid h-16 w-16 place-items-center rounded-2xl border border-[#19f5c0]/30 bg-[#19f5c0]/10"><KeyRound size={28} className="text-[#19f5c0]" /></div>
-        <h1 className="text-3xl font-bold">Forgot password?</h1>
-        <p className="mt-3 text-white/70">Enter the email on your Abode NG account and we will send you a link to reset your password.</p>
-        <form onSubmit={submit} className="mt-6 space-y-4">
-          <label className="block text-sm text-white/60">Email address
-            <span className="mt-1 flex h-14 items-center gap-3 rounded-xl border border-white/10 bg-white/5 px-4">
-              <Mail size={20} className="text-white/60" />
-              <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email Address" className="w-full bg-transparent text-white outline-none placeholder:text-white/50" />
-            </span>
-          </label>
-          <button disabled={busy} className="flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-[#19f5c0] text-lg font-semibold text-black disabled:opacity-60">{busy ? "Sending..." : "Send reset link"} {!busy && <ArrowRight size={20} />}</button>
-          {msg && <p className={`text-sm ${bad ? "text-red-400" : "text-[#19f5c0]"}`}>{msg}</p>}
+    <Light>
+      <div className="mx-auto w-full max-w-[540px] px-6 pb-32 pt-20">
+        <div className="mb-14 grid h-[84px] w-[84px] place-items-center rounded-full border border-[#13372d]">
+          <KeyRound size={26} strokeWidth={1.4} className="text-[#13372d]" />
+        </div>
+        <h1 className="serif text-5xl leading-[1.1] text-[#13372d] md:text-6xl">
+          Forgot your <span className="acc">password?</span>
+        </h1>
+        <p className="mt-6 text-[17px] leading-8 text-[#6b7a70]">
+          Enter the email on your account and we will send you a link to reset it.
+        </p>
+
+        <form onSubmit={submit} className="mt-10">
+          <label className="label mb-3 block">Email address</label>
+          <input
+            type="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="name@example.com"
+            className="field h-14 w-full rounded-[3px] px-5 placeholder:text-[#8a958d]"
+          />
+          <button disabled={busy} className="btn-dark mt-5 flex h-[60px] w-full items-center justify-center gap-3 rounded-[3px] disabled:opacity-60">
+            {busy ? "Sending..." : "Send reset link"} {!busy && <ArrowRight size={14} />}
+          </button>
+          {msg && <p className={`mt-5 text-sm leading-6 ${bad ? "text-[#a4472f]" : "text-[#3d6b50]"}`}>{msg}</p>}
         </form>
-        <Link href="/" className="mt-6 flex items-center justify-center gap-2 text-[#19f5c0]"><ArrowLeft size={16} /> Back to login</Link>
+
+        <Link href="/login" className="mt-9 flex items-center justify-center gap-2 text-[13px] tracking-[0.08em] text-[#13372d]">
+          <ArrowLeft size={14} />
+          <span className="border-b border-[#13372d]">Back to login</span>
+        </Link>
       </div>
-    </Shell>
+    </Light>
   );
 }

@@ -1,7 +1,7 @@
 // Fill these in (ideally with your lawyer). They appear in the Terms and Privacy pages.
 // Anything still in [square brackets] shows on the site exactly as written.
 export const LEGAL = {
-  lastUpdated: "[date]",
+  lastUpdated: "28 November 2026",
   businessName: "[Business Legal Name]",
   regNumber: "[registration number if any]",
   liabilityCap: "[₦10,000]",

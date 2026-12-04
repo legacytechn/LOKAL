@@ -2,24 +2,15 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Camera, Check } from "lucide-react";
+import { Camera } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import Shell from "@/components/Shell";
+import Light from "@/components/light/Page";
 import Avatar from "@/components/Avatar";
 import PhotoCropper from "@/components/PhotoCropper";
 import { refreshMe } from "@/lib/useMe";
 
-async function square(file: File, size = 512): Promise<Blob> {
-  const bmp = await createImageBitmap(file);
-  const side = Math.min(bmp.width, bmp.height);
-  const c = document.createElement("canvas");
-  c.width = c.height = size;
-  c.getContext("2d")!.drawImage(bmp, (bmp.width - side) / 2, (bmp.height - side) / 2, side, side, 0, 0, size, size);
-  return new Promise((res) => c.toBlob((b) => res(b!), "image/jpeg", 0.85));
-}
-
-const field = "w-full rounded-xl border border-white/10 bg-[#0d1a19] px-4 py-3 text-white outline-none placeholder:text-white/40 focus:border-[#19f5c0]";
-const lbl = "mb-1 block text-sm text-white/60";
+const fieldCls = "field h-14 w-full rounded-[3px] px-5 placeholder:text-[#8a958d]";
+const sideBtn = "flex h-12 items-center justify-center rounded-[3px] border border-[#13372d] text-[12px] font-medium uppercase tracking-[0.16em] text-[#13372d]";
 
 export default function ProfilePage() {
   const [state, setState] = useState<"loading" | "ok" | "loggedout">("loading");
@@ -90,52 +81,61 @@ export default function ProfilePage() {
   const agent = me?.role === "agent";
 
   return (
-    <Shell>
-      <h1 className="text-5xl font-extrabold">Your <span className="text-[#19f5c0]">profile</span></h1>
-      {state === "loading" && <p className="mt-6 text-white/60">Loading...</p>}
-      {state === "loggedout" && <div className="mt-6 rounded-2xl border border-white/10 bg-white/5 p-8 text-white/70">Log in on the home page to see your profile.</div>}
+    <Light>
+      <div className="wrap pb-28 pt-6">
+        <p className="eyebrow mb-5">Account</p>
+        <h1 className="serif text-6xl leading-none text-[#13372d] md:text-8xl">
+          Your <span className="acc">profile</span>
+        </h1>
 
-      {state === "ok" && me && (
-        <div className="mt-8 grid gap-8 lg:grid-cols-[320px_1fr]">
-          <aside className="h-fit rounded-3xl border border-white/10 bg-white/5 p-6 text-center">
-            <div className="relative mx-auto h-36 w-36">
-              <Avatar src={me.avatar_url} name={me.full_name} className="h-36 w-36 text-5xl" />
-              <label className="absolute bottom-0 right-0 grid h-11 w-11 cursor-pointer place-items-center rounded-full border-4 border-[#0b1514] bg-[#19f5c0] text-black">
-                <Camera size={18} />
-                <input type="file" accept="image/*" onChange={pick} disabled={busy} className="hidden" />
-              </label>
-            </div>
-            <p className="mt-4 text-xl font-bold">{me.full_name}</p>
-            <p className="mt-1 flex items-center justify-center gap-2 text-sm text-white/60">
-              {agent ? "Agent" : "House seeker"}
-              {agent && me.is_verified && <span className="flex items-center gap-1 rounded-md bg-[#19f5c0] px-2 py-0.5 text-xs font-semibold text-black"><Check size={12} /> Verified</span>}
-            </p>
-            {agent && !me.is_verified && <Link href="/dashboard/verify" className="mt-5 flex h-11 items-center justify-center rounded-xl bg-amber-400 text-sm font-semibold text-black">Verify profile</Link>}
-            {agent && <Link href={`/agent/${me.id}`} className="mt-5 flex h-11 items-center justify-center rounded-xl border border-white/15 text-sm">View public profile</Link>}
-            <Link href="/forgot-password" className="mt-3 flex h-11 items-center justify-center rounded-xl border border-white/15 text-sm">Change password</Link>
-          </aside>
+        {state === "loading" && <p className="mt-12 text-[#6b7a70]">Loading...</p>}
+        {state === "loggedout" && (
+          <p className="mt-12 text-[#4a5a50]">
+            <Link href="/login" className="border-b border-[#13372d] text-[#13372d]">Log in</Link> to see your profile.
+          </p>
+        )}
 
-          <form onSubmit={save} className="space-y-5 rounded-3xl border border-white/10 bg-white/5 p-6 sm:p-8">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div><label className={lbl}>Full name</label><input className={field} required value={f.full_name} onChange={(e) => set("full_name", e.target.value)} /></div>
-              <div><label className={lbl}>Email</label><input className={`${field} opacity-60`} value={email} disabled /></div>
-              <div>
-                <label className={lbl}>Phone number</label>
-                <input className={field} type="tel" required value={f.phone} onChange={(e) => set("phone", e.target.value)} />
+        {state === "ok" && me && (
+          <div className="mt-14 grid gap-14 lg:grid-cols-[340px_1fr] lg:gap-20">
+            <aside className="h-fit border-t border-[#13372d] pt-10">
+              <div className="relative h-40 w-40">
+                <Avatar src={me.avatar_url} name={me.full_name} tone="light" className="h-40 w-40 text-5xl" />
+                <label className="absolute bottom-1 right-1 grid h-11 w-11 cursor-pointer place-items-center rounded-full border-4 border-[#f3ede0] bg-[#13372d] text-[#f3ede0]">
+                  <Camera size={16} />
+                  <input type="file" accept="image/*" onChange={pick} disabled={busy} className="hidden" />
+                </label>
               </div>
-              {agent && <div><label className={lbl}>Company / business name</label><input className={field} placeholder="Optional" value={f.company_name} onChange={(e) => set("company_name", e.target.value)} /></div>}
-            </div>
-            {agent && <p className="text-sm text-white/50">Your phone number will be displayed on your page as contact info.</p>}
-            <div>
-              <label className={lbl}>{agent ? "About you (shown on your public profile)" : "About you"}</label>
-              <textarea className={field} rows={5} maxLength={500} value={f.bio} onChange={(e) => set("bio", e.target.value)} placeholder={agent ? "The areas you cover, the kinds of homes you list..." : "Optional"} />
-            </div>
-            <button disabled={busy} className="h-14 w-full rounded-xl bg-[#19f5c0] text-lg font-semibold text-black disabled:opacity-60">{busy ? "Saving..." : "Save changes"}</button>
-            {msg && <p className={`text-sm ${bad ? "text-red-400" : "text-[#19f5c0]"}`}>{msg}</p>}
-          </form>
-        </div>
-      )}
-    {cropFile && <PhotoCropper file={cropFile} onCancel={() => setCropFile(null)} onConfirm={upload} />}
-    </Shell>
+              <p className="serif mt-6 text-[30px] leading-tight text-[#13372d]">{me.full_name}</p>
+              <p className="mt-2 text-[12px] uppercase tracking-[0.16em] text-[#6b7a70]">
+                {agent ? "Agent" : "House seeker"}
+                {agent && me.is_verified && <span className="ml-3 font-semibold text-[#3d6b50]">Verified</span>}
+              </p>
+              <div className="mt-8 space-y-3">
+                {agent && !me.is_verified && <Link href="/dashboard/verify" className="btn-dark flex h-12 items-center justify-center rounded-[3px]">Verify profile</Link>}
+                {agent && <Link href={`/agent/${me.id}`} className={sideBtn}>View public profile</Link>}
+                <Link href="/forgot-password" className={sideBtn}>Change password</Link>
+              </div>
+            </aside>
+
+            <form onSubmit={save} className="max-w-[760px] space-y-6">
+              <div className="grid gap-6 sm:grid-cols-2">
+                <div><label className="label mb-2 block">Full name</label><input className={fieldCls} required value={f.full_name} onChange={(e) => set("full_name", e.target.value)} /></div>
+                <div><label className="label mb-2 block">Email</label><input className={`${fieldCls} opacity-60`} value={email} disabled /></div>
+                <div><label className="label mb-2 block">Phone number</label><input className={fieldCls} type="tel" required value={f.phone} onChange={(e) => set("phone", e.target.value)} /></div>
+                {agent && <div><label className="label mb-2 block">Company or business name</label><input className={fieldCls} placeholder="Optional" value={f.company_name} onChange={(e) => set("company_name", e.target.value)} /></div>}
+              </div>
+              {agent && <p className="text-[14px] text-[#6b7a70]">Your phone number will be displayed on your page as contact info.</p>}
+              <div>
+                <label className="label mb-2 block">{agent ? "About you (shown on your public profile)" : "About you"}</label>
+                <textarea className="field w-full rounded-[3px] px-5 py-4 placeholder:text-[#8a958d]" rows={5} maxLength={500} value={f.bio} onChange={(e) => set("bio", e.target.value)} placeholder={agent ? "The areas you cover, the kinds of homes you list..." : "Optional"} />
+              </div>
+              <button disabled={busy} className="btn-dark h-[60px] rounded-[3px] px-12 disabled:opacity-60">{busy ? "Saving..." : "Save changes"}</button>
+              {msg && <p className={`text-sm ${bad ? "text-[#a4472f]" : "text-[#3d6b50]"}`}>{msg}</p>}
+            </form>
+          </div>
+        )}
+      </div>
+      {cropFile && <PhotoCropper file={cropFile} onCancel={() => setCropFile(null)} onConfirm={upload} />}
+    </Light>
   );
 }

@@ -1,4 +1,7 @@
-import Shell from "./Shell";
+"use client";
+
+import { useEffect, useState } from "react";
+import Light from "@/components/light/Page";
 import { LEGAL } from "@/lib/legal";
 
 type Block = { type: "p"; text: string } | { type: "ul"; items: string[] };
@@ -32,33 +35,64 @@ function parse(text: string): Section[] {
 
 export default function Legal({ title, text }: { title: string; text: string }) {
   const sections = parse(text);
+  const [active, setActive] = useState(1);
+
+  useEffect(() => {
+    const els = sections.map((_, i) => document.getElementById(`s${i + 1}`)).filter(Boolean) as HTMLElement[];
+    const onScroll = () => {
+      let cur = 1;
+      els.forEach((el, i) => {
+        if (el.getBoundingClientRect().top <= 140) cur = i + 1;
+      });
+      setActive(cur);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [sections.length]);
+
   return (
-    <Shell>
-      <h1 className="text-5xl font-extrabold">{title}</h1>
-      <p className="mt-4 inline-block rounded-lg border border-white/10 bg-white/5 px-3 py-1 text-sm text-white/60">Last updated: {LEGAL.lastUpdated}</p>
-      <div className="mt-8 grid gap-10 lg:grid-cols-[280px_1fr]">
-        <nav className="h-fit rounded-2xl border border-white/10 bg-white/5 p-5 lg:sticky lg:top-6">
-          {sections.map((s, i) => (
-            <a key={s.title} href={`#s${i + 1}`} className="block border-b border-white/10 py-3 text-sm text-white/70 last:border-b-0 hover:text-[#19f5c0]">{i + 1}. {s.title}</a>
-          ))}
-        </nav>
-        <article className="space-y-8">
-          {sections.map((s, i) => (
-            <section key={s.title} id={`s${i + 1}`} className="scroll-mt-6">
-              <h2 className="text-2xl font-bold">{i + 1}. {s.title}</h2>
-              <div className="mt-2 space-y-3 text-white/70">
-                {s.blocks.map((b, j) =>
-                  b.type === "ul" ? (
-                    <ul key={j} className="list-disc space-y-2 pl-6">{b.items.map((li) => <li key={li}>{li}</li>)}</ul>
-                  ) : (
-                    <p key={j} className="leading-relaxed">{b.text}</p>
-                  )
-                )}
-              </div>
-            </section>
-          ))}
-        </article>
+    <Light>
+      <div className="wrap pb-28 pt-6">
+        <p className="eyebrow mb-5">Legal</p>
+        <h1 className="serif text-6xl leading-none text-[#13372d] md:text-8xl">{title}</h1>
+
+        <div className="mt-16 grid gap-12 lg:grid-cols-[320px_1fr] lg:gap-24">
+          <nav className="h-fit border-t border-[#13372d] lg:sticky lg:top-8">
+            {sections.map((s, i) => (
+              <a
+                key={s.title}
+                href={`#s${i + 1}`}
+                className={`block border-b border-[#e0d8c6] py-4 text-[15px] ${active === i + 1 ? "font-semibold text-[#13372d]" : "text-[#6b7a70] hover:text-[#13372d]"}`}
+              >
+                {i + 1}. {s.title}
+              </a>
+            ))}
+          </nav>
+
+          <article className="max-w-[820px]">
+            <p className="label mb-10">Last updated {LEGAL.lastUpdated}</p>
+            <div className="space-y-14">
+              {sections.map((s, i) => (
+                <section key={s.title} id={`s${i + 1}`} className="scroll-mt-8">
+                  <h2 className="serif text-[36px] leading-tight text-[#13372d]">{i + 1}. {s.title}</h2>
+                  <div className="mt-5 space-y-4 text-[16px] leading-8 text-[#3f4f46]">
+                    {s.blocks.map((b, j) =>
+                      b.type === "ul" ? (
+                        <ul key={j} className="list-disc space-y-1 pl-8 marker:text-[#13372d]">
+                          {b.items.map((li) => <li key={li}>{li}</li>)}
+                        </ul>
+                      ) : (
+                        <p key={j}>{b.text}</p>
+                      )
+                    )}
+                  </div>
+                </section>
+              ))}
+            </div>
+          </article>
+        </div>
       </div>
-    </Shell>
+    </Light>
   );
 }

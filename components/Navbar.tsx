@@ -82,7 +82,7 @@ export default function Navbar() {
             </>
           ) : (
             <>
-              <Link href="/" className="hidden rounded-lg border border-white/30 px-5 py-2 hover:bg-white/10 sm:block">Login</Link>
+              <Link href="/login" className="hidden rounded-lg border border-white/30 px-5 py-2 hover:bg-white/10 sm:block">Login</Link>
               <Link href="/" className="rounded-lg bg-[#19f5c0] px-5 py-2 font-semibold text-black">Register</Link>
             </>
           )}
@@ -102,7 +102,7 @@ export default function Navbar() {
           {name ? (
             <button onClick={logout} className="mt-2 w-full rounded-xl border border-white/15 px-4 py-3 text-left text-white/80">Logout</button>
           ) : (
-            <Link href="/" onClick={() => setOpen(false)} className="mt-2 block rounded-xl border border-white/15 px-4 py-3 text-white/80">Login</Link>
+            <Link href="/login" onClick={() => setOpen(false)} className="mt-2 block rounded-xl border border-white/15 px-4 py-3 text-white/80">Login</Link>
           )}
         </div>
       )}

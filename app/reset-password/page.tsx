@@ -3,9 +3,9 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Lock, Eye, EyeOff, Check, ArrowLeft } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import Shell from "@/components/Shell";
+import Light from "@/components/light/Page";
 
 export default function Reset() {
   const router = useRouter();
@@ -43,53 +43,75 @@ export default function Reset() {
     if (error) return setMsg(error.message);
     setBad(false);
     setMsg("Password updated. Taking you to Abode NG...");
-    setTimeout(() => router.push("/"), 1500);
+    setTimeout(() => router.push("/login"), 1500);
   }
 
-  const box = "flex h-14 items-center gap-3 rounded-xl border border-white/10 bg-white/5 px-4";
-  const inp = "w-full bg-transparent text-white outline-none placeholder:text-white/50";
-
   return (
-    <Shell narrow>
-      <div className="mt-10 rounded-3xl border border-white/10 bg-white/5 p-8 backdrop-blur-xl">
-        <div className="mb-6 grid h-16 w-16 place-items-center rounded-2xl border border-[#19f5c0]/30 bg-[#19f5c0]/10"><Lock size={28} className="text-[#19f5c0]" /></div>
-        <h1 className="text-3xl font-bold">Set a new password</h1>
+    <Light>
+      <div className="mx-auto w-full max-w-[540px] px-6 pb-32 pt-10">
+        <div className="mb-12 grid h-[84px] w-[84px] place-items-center rounded-full border border-[#13372d] text-[26px] text-[#13372d]">✦</div>
+        <h1 className="serif text-5xl leading-[1.1] text-[#13372d] md:text-6xl">
+          Set a new <span className="acc">password</span>
+        </h1>
 
-        {session === "checking" && <p className="mt-4 text-white/60">Checking your link...</p>}
+        {session === "checking" && <p className="mt-6 text-[#6b7a70]">Checking your link...</p>}
         {session === "no" && (
-          <p className="mt-4 text-white/70">This reset link is invalid or has expired. <Link href="/forgot-password" className="text-[#19f5c0]">Request a new one</Link>.</p>
+          <p className="mt-6 leading-7 text-[#6b7a70]">
+            This reset link is invalid or has expired. <Link href="/forgot-password" className="border-b border-[#13372d] text-[#13372d]">Request a new one</Link>.
+          </p>
         )}
 
         {session === "yes" && (
-          <form onSubmit={submit} className="mt-4 space-y-4">
-            <p className="text-white/70">Choose a strong password you have not used on Abode NG before.</p>
-            <div>
-              <label className="mb-1 block text-sm text-white/60">New password</label>
-              <div className={box}>
-                <Lock size={20} className="text-white/60" />
-                <input className={inp} type={show ? "text" : "password"} value={pw} onChange={(e) => setPw(e.target.value)} />
-                <button type="button" onClick={() => setShow(!show)} className="text-white/60">{show ? <EyeOff size={20} /> : <Eye size={20} />}</button>
-              </div>
-              <div className="mt-3 flex gap-2">
-                {[1, 2, 3, 4].map((n) => <span key={n} className={`h-1 flex-1 rounded-full ${score >= n ? "bg-[#19f5c0]" : "bg-white/10"}`} />)}
-              </div>
+          <form onSubmit={submit} className="mt-6">
+            <p className="text-[17px] leading-8 text-[#6b7a70]">Choose a strong password you have not used before.</p>
+
+            <label className="label mb-3 mt-9 block">New password</label>
+            <div className="relative">
+              <input
+                className="field h-14 w-full rounded-[3px] px-5 pr-20"
+                type={show ? "text" : "password"}
+                value={pw}
+                onChange={(e) => setPw(e.target.value)}
+              />
+              <button type="button" onClick={() => setShow(!show)} className="label absolute right-5 top-1/2 -translate-y-1/2">
+                {show ? "Hide" : "Show"}
+              </button>
             </div>
-            <div>
-              <label className="mb-1 block text-sm text-white/60">Confirm new password</label>
-              <div className={box}>
-                <Lock size={20} className="text-white/60" />
-                <input className={inp} type={show ? "text" : "password"} value={confirm} onChange={(e) => setConfirm(e.target.value)} />
-              </div>
+            <div className="mt-3 grid grid-cols-4 gap-3">
+              {[1, 2, 3, 4].map((n) => (
+                <span key={n} className={`h-[3px] ${score >= n ? "bg-[#13372d]" : "bg-[#d9d3c3]"}`} />
+              ))}
             </div>
-            <ul className="space-y-1 text-sm">
-              {checks.map((c) => <li key={c.t} className={`flex items-center gap-2 ${c.ok ? "text-[#19f5c0]" : "text-white/50"}`}><Check size={14} />{c.t}</li>)}
+
+            <label className="label mb-3 mt-8 block">Confirm password</label>
+            <input
+              className="field h-14 w-full rounded-[3px] px-5"
+              type={show ? "text" : "password"}
+              value={confirm}
+              onChange={(e) => setConfirm(e.target.value)}
+            />
+
+            <ul className="mt-7 space-y-3 text-[15px]">
+              {checks.map((c) => (
+                <li key={c.t} className={`flex items-center gap-3 ${c.ok ? "text-[#3d6b50]" : "text-[#6b7a70]"}`}>
+                  <span className={`h-2 w-2 rounded-full ${c.ok ? "bg-[#3d6b50]" : "border border-[#a9b3ab]"}`} />
+                  {c.t}
+                </li>
+              ))}
             </ul>
-            <button disabled={busy} className="h-14 w-full rounded-xl bg-[#19f5c0] text-lg font-semibold text-black disabled:opacity-60">{busy ? "Saving..." : "Reset password"}</button>
-            {msg && <p className={`text-sm ${bad ? "text-red-400" : "text-[#19f5c0]"}`}>{msg}</p>}
+
+            <button disabled={busy} className="btn-dark mt-9 h-[60px] w-full rounded-[3px] disabled:opacity-60">
+              {busy ? "Saving..." : "Reset password"}
+            </button>
+            {msg && <p className={`mt-5 text-sm leading-6 ${bad ? "text-[#a4472f]" : "text-[#3d6b50]"}`}>{msg}</p>}
           </form>
         )}
-        <Link href="/" className="mt-6 flex items-center justify-center gap-2 text-[#19f5c0]"><ArrowLeft size={16} /> Back to login</Link>
+
+        <Link href="/login" className="mt-9 flex items-center justify-center gap-2 text-[13px] tracking-[0.08em] text-[#13372d]">
+          <ArrowLeft size={14} />
+          <span className="border-b border-[#13372d]">Back to login</span>
+        </Link>
       </div>
-    </Shell>
+    </Light>
   );
 }

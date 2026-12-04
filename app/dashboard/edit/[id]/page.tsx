@@ -3,16 +3,12 @@
 import { Suspense, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
-
+import Light from "@/components/light/Page";
+import { field, area as areaCls, lbl, card, fileCls, naira } from "@/components/light/form";
 import { STATES, AREAS_BY_STATE } from "@/lib/locations";
+
 const TYPES = ["Self-contain", "Mini flat", "Flat", "Duplex", "Terrace", "Bungalow", "Penthouse"];
 const MAX_PHOTOS = 8;
-
-const field = "w-full rounded-xl border border-white/10 bg-[#0d1a19] px-4 py-3 text-white outline-none placeholder:text-white/40 focus:border-[#19f5c0]";
-const lbl = "mb-1 block text-sm text-white/60";
-const naira = (n: number) => `₦${n.toLocaleString("en-NG")}`;
 
 async function shrink(file: File): Promise<Blob> {
   const bmp = await createImageBitmap(file);
@@ -99,27 +95,25 @@ function EditListing() {
   }
 
   return (
-    <div className="min-h-screen bg-[#04100f] text-white" style={{ backgroundImage: "radial-gradient(60% 40% at 0% 0%, rgba(25,245,192,0.14), transparent)" }}>
-      <Navbar />
-      <main className="mx-auto max-w-3xl px-6">
-        <h1 className="text-4xl font-extrabold">Edit <span className="text-[#19f5c0]">listing</span></h1>
-        <p className="mt-2 text-white/60">Update the details. Changes show on Abode NG straight away.</p>
+    <Light>
+      <div className="wrap pb-28 pt-6">
+        <p className="eyebrow mb-5">Agent dashboard</p>
+        <h1 className="serif text-6xl leading-none text-[#13372d] md:text-7xl">
+          Edit <span className="acc">listing</span>
+        </h1>
+        <p className="mb-12 mt-6 max-w-xl text-[17px] leading-8 text-[#6b7a70]">Update the details. Changes show on Abode NG straight away.</p>
 
-        {state === "loading" && <p className="mt-10 text-white/60">Loading...</p>}
-        {state === "denied" && (
-          <div className="mt-10 rounded-2xl border border-white/10 bg-white/5 p-8 text-white/70">
-            We could not find this listing in your account. Log in as the agent who posted it.
-          </div>
-        )}
+        {state === "loading" && <p className="text-[#6b7a70]">Loading...</p>}
+        {state === "denied" && <p className="text-[#4a5a50]">We could not find this listing in your account. Log in as the agent who posted it.</p>}
 
         {state === "ok" && f && (
-          <form onSubmit={submit} className="mt-8 space-y-6 rounded-3xl border border-white/10 bg-white/5 p-6 sm:p-8">
+          <form onSubmit={submit} className={card}>
             <div>
               <label className={lbl}>Title</label>
               <input className={field} required value={f.title} onChange={(e) => set("title", e.target.value)} />
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-3">
+            <div className="grid gap-6 sm:grid-cols-2">
               <div>
                 <label className={lbl}>Listing type</label>
                 <select className={field} value={f.type} onChange={(e) => set("type", e.target.value)}>
@@ -138,7 +132,9 @@ function EditListing() {
                 <select className={field} value={f.state} onChange={(e) => setF((p: any) => ({ ...p, state: e.target.value }))}>
                   {STATES.map((t) => <option key={t}>{t}</option>)}
                 </select>
-                <label className={lbl + " mt-4 block"}>Area</label>
+              </div>
+              <div>
+                <label className={lbl}>Area</label>
                 <input className={field} list="area-list" value={f.area} onChange={(e) => set("area", e.target.value)} placeholder="Type or pick an area" />
                 <datalist id="area-list">
                   {(AREAS_BY_STATE[f.state] ?? []).map((a) => <option key={a} value={a} />)}
@@ -147,67 +143,67 @@ function EditListing() {
             </div>
 
             <div>
-              <label className={lbl}>Street / address note</label>
+              <label className={lbl}>Street or address note</label>
               <input className={field} value={f.address_note} onChange={(e) => set("address_note", e.target.value)} />
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-6 sm:grid-cols-2">
               <div><label className={lbl}>Bedrooms</label><input className={field} type="number" min={0} value={f.bedrooms} onChange={(e) => set("bedrooms", e.target.value)} /></div>
               <div><label className={lbl}>Bathrooms</label><input className={field} type="number" min={0} value={f.bathrooms} onChange={(e) => set("bathrooms", e.target.value)} /></div>
             </div>
 
             <div>
               <label className={lbl}>Description</label>
-              <textarea className={field} rows={4} value={f.description} onChange={(e) => set("description", e.target.value)} />
+              <textarea className={areaCls} rows={4} value={f.description} onChange={(e) => set("description", e.target.value)} />
             </div>
 
-            <div>
-              <p className="mb-3 font-semibold">Pricing (₦)</p>
-              <div className="grid gap-4 sm:grid-cols-2">
+            <div className="border-t border-[#e0d8c6] pt-8">
+              <p className="serif mb-5 text-[28px] text-[#13372d]">Pricing (₦)</p>
+              <div className="grid gap-6 sm:grid-cols-2">
                 <div><label className={lbl}>{f.type === "rent" ? "Yearly rent" : "Sale price"}</label><input className={field} type="number" min={0} required value={f.price} onChange={(e) => set("price", e.target.value)} /></div>
                 <div><label className={lbl}>Agent fee</label><input className={field} type="number" min={0} value={f.agent_fee} onChange={(e) => set("agent_fee", e.target.value)} /></div>
                 <div><label className={lbl}>Legal fee</label><input className={field} type="number" min={0} value={f.legal_fee} onChange={(e) => set("legal_fee", e.target.value)} /></div>
-                <div><label className={lbl}>Agreement / other fee</label><input className={field} type="number" min={0} value={f.agreement_fee} onChange={(e) => set("agreement_fee", e.target.value)} /></div>
+                <div><label className={lbl}>Agreement and other fee</label><input className={field} type="number" min={0} value={f.agreement_fee} onChange={(e) => set("agreement_fee", e.target.value)} /></div>
               </div>
-              <div className="mt-4 flex items-center justify-between rounded-xl border border-[#19f5c0]/40 bg-[#19f5c0]/10 px-4 py-3">
-                <span>Total move-in cost</span>
-                <span className="text-xl font-bold text-[#19f5c0]">{naira(total)}</span>
+              <div className="mt-6 flex items-baseline justify-between border-t border-[#13372d] pt-5">
+                <span className="label">Total move-in cost</span>
+                <span className="serif text-[34px] text-[#13372d]">{naira(total)}</span>
               </div>
             </div>
 
-            <div>
-              <p className="mb-3 font-semibold">Photos <span className="text-sm font-normal text-white/50">(up to {MAX_PHOTOS}, first one is the cover)</span></p>
+            <div className="border-t border-[#e0d8c6] pt-8">
+              <p className="serif text-[28px] text-[#13372d]">Photos</p>
+              <p className="mb-4 mt-1 text-[14px] text-[#6b7a70]">Up to {MAX_PHOTOS}. The first one is the cover.</p>
               <div className="grid grid-cols-4 gap-3">
                 {photos.map((p) => (
                   <div key={p.id} className="relative">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={p.image_url} alt="" className="h-24 w-full rounded-lg object-cover" />
-                    <button type="button" onClick={() => { setPhotos(photos.filter((x) => x.id !== p.id)); setRemoved([...removed, p]); }} className="absolute right-1 top-1 rounded-full bg-black/70 px-2 text-sm">×</button>
+                    <img src={p.image_url} alt="" className="h-24 w-full object-cover" />
+                    <button type="button" onClick={() => { setPhotos(photos.filter((x) => x.id !== p.id)); setRemoved([...removed, p]); }} className="absolute right-1 top-1 bg-[#13372d] px-2 text-sm text-[#f3ede0]">×</button>
                   </div>
                 ))}
                 {files.map((file, i) => (
                   <div key={i} className="relative">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={URL.createObjectURL(file)} alt="" className="h-24 w-full rounded-lg object-cover ring-2 ring-[#19f5c0]" />
-                    <button type="button" onClick={() => setFiles(files.filter((_, j) => j !== i))} className="absolute right-1 top-1 rounded-full bg-black/70 px-2 text-sm">×</button>
+                    <img src={URL.createObjectURL(file)} alt="" className="h-24 w-full object-cover outline outline-2 outline-[#3d6b50]" />
+                    <button type="button" onClick={() => setFiles(files.filter((_, j) => j !== i))} className="absolute right-1 top-1 bg-[#13372d] px-2 text-sm text-[#f3ede0]">×</button>
                   </div>
                 ))}
               </div>
               {room - files.length > 0 && (
-                <input type="file" accept="image/*" multiple onChange={(e) => setFiles([...files, ...Array.from(e.target.files ?? [])].slice(0, room))} className="mt-4 block w-full text-sm text-white/70 file:mr-4 file:rounded-lg file:border-0 file:bg-[#19f5c0] file:px-4 file:py-2 file:font-semibold file:text-black" />
+                <input type="file" accept="image/*" multiple onChange={(e) => setFiles([...files, ...Array.from(e.target.files ?? [])].slice(0, room))} className={`mt-5 ${fileCls}`} />
               )}
             </div>
 
             <div className="flex gap-3">
-              <button disabled={saving} className="h-14 flex-1 rounded-xl bg-[#19f5c0] text-lg font-semibold text-black disabled:opacity-60">{saving ? "Saving..." : "Save changes"}</button>
-              <button type="button" onClick={() => router.push("/dashboard")} className="h-14 rounded-xl border border-white/15 px-6">Cancel</button>
+              <button disabled={saving} className="btn-dark h-[60px] flex-1 rounded-[3px] disabled:opacity-60">{saving ? "Saving..." : "Save changes"}</button>
+              <button type="button" onClick={() => router.push("/dashboard")} className="h-[60px] rounded-[3px] border border-[#13372d] px-8 text-[12px] font-medium uppercase tracking-[0.18em] text-[#13372d]">Cancel</button>
             </div>
-            {msg && <p className="text-sm text-red-400">{msg}</p>}
+            {msg && <p className="text-sm text-[#a4472f]">{msg}</p>}
           </form>
         )}
-      </main>
-      <Footer />
-    </div>
+      </div>
+    </Light>
   );
 }
 

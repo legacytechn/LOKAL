@@ -2,9 +2,9 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ShieldCheck, Clock, AlertTriangle, ImagePlus } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import Shell from "@/components/Shell";
+import Light from "@/components/light/Page";
+import { lbl, field, card } from "@/components/light/form";
 
 const ID_TYPES = ["NIN slip or card", "Driver's licence", "International passport", "Voter's card"];
 
@@ -22,13 +22,16 @@ function Picker({ title, hint, file, onPick, selfie }: { title: string; hint: st
   const preview = useMemo(() => (file ? URL.createObjectURL(file) : ""), [file]);
   return (
     <label className="block cursor-pointer">
-      <span className="mb-1 block text-sm font-semibold">{title}</span>
-      <span className="grid h-52 place-items-center overflow-hidden rounded-2xl border-2 border-dashed border-white/20 bg-white/5 text-center hover:border-[#19f5c0]/60">
+      <span className={lbl}>{title}</span>
+      <span className="grid h-56 place-items-center overflow-hidden border border-dashed border-[#13372d]/40 bg-[#f3ede0] text-center hover:border-[#13372d]">
         {preview ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={preview} alt="" className="h-full w-full object-contain" />
         ) : (
-          <span className="px-4 text-sm text-white/50"><ImagePlus className="mx-auto mb-2" />{hint}</span>
+          <span className="px-6 text-[14px] leading-6 text-[#6b7a70]">
+            <span className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.18em] text-[#13372d]">Tap to add a photo</span>
+            {hint}
+          </span>
         )}
       </span>
       <input type="file" accept="image/*" capture={selfie ? "user" : undefined} className="hidden" onChange={(e) => e.target.files?.[0] && onPick(e.target.files[0])} />
@@ -67,7 +70,7 @@ export default function VerifyPage() {
     e.preventDefault();
     setMsg("");
     if (!idFile || !selfie) return setMsg("Please add both photos.");
-    if (!consent) return setMsg("Please tick the consent box.");
+    if (!consent) return setMsg("Please agree to the consent statement.");
     setBusy(true);
     const supabase = createClient();
     const rid = crypto.randomUUID();
@@ -86,46 +89,53 @@ export default function VerifyPage() {
     setState("pending");
   }
 
-  const note = (icon: React.ReactNode, title: string, text: string) => (
-    <div className="mt-8 flex items-start gap-4 rounded-2xl border border-white/10 bg-white/5 p-6">
-      <div className="grid h-12 w-12 shrink-0 place-items-center rounded-xl border border-[#19f5c0]/30 bg-[#19f5c0]/10 text-[#19f5c0]">{icon}</div>
-      <div><p className="text-lg font-bold">{title}</p><p className="mt-1 text-white/70">{text}</p><Link href="/dashboard" className="mt-4 inline-block text-[#19f5c0]">Back to your listings</Link></div>
+  const note = (title: string, text: string) => (
+    <div className="mt-12 max-w-2xl border border-[#e4dccb] border-l-[3px] border-l-[#3d6b50] bg-[#faf7ef] p-8">
+      <p className="serif text-[28px] text-[#13372d]">{title}</p>
+      <p className="mt-2 text-[16px] leading-7 text-[#4a5a50]">{text}</p>
+      <Link href="/dashboard" className="mt-6 inline-block border-b border-[#13372d] text-[14px] text-[#13372d]">Back to your listings</Link>
     </div>
   );
 
   return (
-    <Shell>
-      <h1 className="text-5xl font-extrabold">Verify your <span className="text-[#19f5c0]">account</span></h1>
-      {state === "loading" && <p className="mt-6 text-white/60">Loading...</p>}
-      {state === "loggedout" && <div className="mt-6 rounded-2xl border border-white/10 bg-white/5 p-8 text-white/70">Log in on the home page first.</div>}
-      {state === "notagent" && <div className="mt-6 rounded-2xl border border-white/10 bg-white/5 p-8 text-white/70">Verification is for agent accounts.</div>}
-      {state === "verified" && note(<ShieldCheck />, "You are verified", "Your Verified badge shows on your listings and profile.")}
-      {state === "pending" && note(<Clock />, "Under review", "We received your documents and will review them within 24 hours. You can keep using Abode NG meanwhile.")}
+    <Light>
+      <div className="wrap pb-28 pt-6">
+        <p className="eyebrow mb-5">Agent dashboard</p>
+        <h1 className="serif text-6xl leading-none text-[#13372d] md:text-7xl">
+          Verify your <span className="acc">account</span>
+        </h1>
 
-      {state === "form" && (
-        <form onSubmit={submit} className="mt-8 max-w-3xl space-y-6 rounded-3xl border border-white/10 bg-white/5 p-6 sm:p-8">
-          <p className="text-white/70">Verified agents earn a badge that builds trust with house seekers. We compare your face to your ID, so please follow the tips below.</p>
-          {rejected && (
-            <p className="flex gap-3 rounded-xl border border-red-400/40 bg-red-400/10 p-4 text-sm text-red-300"><AlertTriangle size={18} className="shrink-0" />{rejected} Please submit again.</p>
-          )}
-          <div>
-            <label className="mb-1 block text-sm text-white/60">ID type</label>
-            <select value={idType} onChange={(e) => setIdType(e.target.value)} className="w-full rounded-xl border border-white/10 bg-[#0d1a19] px-4 py-3 outline-none">
-              {ID_TYPES.map((t) => <option key={t}>{t}</option>)}
-            </select>
-          </div>
-          <div className="grid gap-5 md:grid-cols-2">
-            <Picker title="1. Photo of your ID" hint="Front of the ID, flat, all four corners visible, text readable" file={idFile} onPick={setIdFile} />
-            <Picker title="2. Selfie holding your ID" hint="Your face and the ID in the same photo, good light, no filters" file={selfie} onPick={setSelfie} selfie />
-          </div>
-          <label className="flex items-start gap-3 text-sm text-white/70">
-            <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-1 h-4 w-4 accent-[#19f5c0]" />
-            I agree that Abode NG may store my ID and selfie to verify my identity. They are used only for verification and deleted once reviewed.
-          </label>
-          <button disabled={busy} className="h-14 w-full rounded-xl bg-[#19f5c0] text-lg font-semibold text-black disabled:opacity-60">{busy ? "Uploading..." : "Submit for review"}</button>
-          {msg && <p className="text-sm text-red-400">{msg}</p>}
-        </form>
-      )}
-    </Shell>
+        {state === "loading" && <p className="mt-12 text-[#6b7a70]">Loading...</p>}
+        {state === "loggedout" && <p className="mt-12 text-[#4a5a50]">Log in first, then come back.</p>}
+        {state === "notagent" && <p className="mt-12 text-[#4a5a50]">Verification is for agent accounts.</p>}
+        {state === "verified" && note("You are verified", "Your Verified badge shows on your listings and profile.")}
+        {state === "pending" && note("Under review", "We received your documents and will review them within 24 hours. You can keep using Abode NG meanwhile.")}
+
+        {state === "form" && (
+          <form onSubmit={submit} className={`${card} mt-12`}>
+            <p className="text-[16px] leading-7 text-[#4a5a50]">Verified agents earn a badge that builds trust with house seekers. We compare your face to your ID, so please follow the tips below.</p>
+            {rejected && (
+              <p className="border border-[#a4472f]/40 bg-[#a4472f]/5 p-4 text-sm leading-6 text-[#a4472f]">{rejected} Please submit again.</p>
+            )}
+            <div>
+              <label className={lbl}>ID type</label>
+              <select value={idType} onChange={(e) => setIdType(e.target.value)} className={field}>
+                {ID_TYPES.map((t) => <option key={t}>{t}</option>)}
+              </select>
+            </div>
+            <div className="grid gap-6 md:grid-cols-2">
+              <Picker title="1. Photo of your ID" hint="Front of the ID, flat, all four corners visible, text readable" file={idFile} onPick={setIdFile} />
+              <Picker title="2. Selfie holding your ID" hint="Your face and the ID in the same photo, good light, no filters" file={selfie} onPick={setSelfie} selfie />
+            </div>
+            <label className="flex items-start gap-3 text-[14px] leading-6 text-[#4a5a50]">
+              <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-1 h-4 w-4 accent-[#13372d]" />
+              I agree that Abode NG may store my ID and selfie to verify my identity. They are used only for verification and deleted once reviewed.
+            </label>
+            <button disabled={busy} className="btn-dark h-[60px] w-full rounded-[3px] disabled:opacity-60">{busy ? "Uploading..." : "Submit for review"}</button>
+            {msg && <p className="text-sm text-[#a4472f]">{msg}</p>}
+          </form>
+        )}
+      </div>
+    </Light>
   );
 }

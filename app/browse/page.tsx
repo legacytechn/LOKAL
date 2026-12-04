@@ -1,21 +1,19 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Search, Heart, Check } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
-
+import Light from "@/components/light/Page";
+import HomeCard, { naira } from "@/components/light/HomeCard";
 import { STATES, AREAS_BY_STATE } from "@/lib/locations";
+
 const BEDS = [0, 1, 2, 3, 4];
-
-const naira = (n: number) =>
-  n >= 1e12 ? `₦${+(n / 1e12).toFixed(1)}T` : n >= 1e9 ? `₦${+(n / 1e9).toFixed(1)}B` : n >= 1e6 ? `₦${+(n / 1e6).toFixed(1)}M` : `₦${Number(n).toLocaleString("en-NG")}`;
-
 const MIN = { rent: 500_000, sale: 5_000_000 };
 const MAX = { rent: 25_000_000, sale: 1_000_000_000_000 };
+const PAGE = 9;
+
+const cell = "bg-[#faf7ef] px-5 py-4";
+const sel = "mt-1 w-full bg-transparent text-[16px] text-[#1a2b24] outline-none";
 
 export default function BrowsePage() {
   const router = useRouter();
@@ -33,8 +31,9 @@ export default function BrowsePage() {
   const [loading, setLoading] = useState(true);
   const [favs, setFavs] = useState<Set<string>>(new Set());
   const [userId, setUserId] = useState("");
-  const [favMsg, setFavMsg] = useState("");
   const [err, setErr] = useState("");
+  const [limit, setLimit] = useState(PAGE);
+  const first = useRef(true);
 
   useEffect(() => {
     let cancelled = false;
@@ -63,13 +62,31 @@ export default function BrowsePage() {
       if (!cancelled) {
         setListings(data ?? []);
         setErr(error ? error.message : "");
+        setLimit(PAGE);
         setLoading(false);
       }
     })();
     return () => { cancelled = true; };
   }, [type, state, area, maxBudget, beds, search, sort]);
 
-  useEffect(() => { setMaxBudget(MAX[type]); }, [type]);
+  useEffect(() => {
+    if (first.current) { first.current = false; return; }
+    setMaxBudget(MAX[type]);
+  }, [type]);
+
+  useEffect(() => {
+    const p = new URLSearchParams(window.location.search);
+    const s = p.get("state");
+    if (s && STATES.includes(s)) setState(s);
+    const a = p.get("area");
+    if (a) setArea(a);
+    const m = Number(p.get("max"));
+    if (m > 0) setMaxBudget(m);
+    const b = Number(p.get("beds"));
+    if (b > 0) setBeds(b);
+    const q = p.get("q");
+    if (q) { setSearchInput(q); setSearch(q); }
+  }, []);
 
   useEffect(() => {
     (async () => {
@@ -88,8 +105,7 @@ export default function BrowsePage() {
   async function toggleFav(e: React.MouseEvent, id: string) {
     e.preventDefault();
     e.stopPropagation();
-    if (!userId) return router.push("/?tab=register");
-    setFavMsg("");
+    if (!userId) return router.push("/login?tab=register");
     const supabase = createClient();
     const next = new Set(favs);
     if (next.has(id)) {
@@ -103,141 +119,133 @@ export default function BrowsePage() {
   }
 
   function clearAll() {
-    setType("rent"); setArea(""); setMaxBudget(15_000_000); setBeds(0);
+    setType("rent"); setState(""); setArea(""); setMaxBudget(MAX.rent); setBeds(0);
     setOnlyVerified(false); setSearchInput(""); setSearch("");
   }
 
-  const label = "mb-2 mt-5 text-xs font-medium uppercase tracking-wider text-white/50";
+  const slider = Math.round(1000 * Math.log(maxBudget / MIN[type]) / Math.log(MAX[type] / MIN[type]));
+  const count = shown.length;
 
   return (
-    <div className="min-h-screen bg-[#04100f] text-white" style={{ backgroundImage: "radial-gradient(60% 40% at 0% 0%, rgba(25,245,192,0.14), transparent)" }}>
-      <Navbar />
-      <main className="mx-auto max-w-7xl px-6">
-        <h1 className="text-5xl font-extrabold">Browse <span className="text-[#19f5c0]">Homes</span></h1>
-        <p className="mt-2 text-white/60">Find verified homes across Nigeria, at the best prices.</p>
+    <Light>
+      <div className="wrap pb-28 pt-6">
+        <p className="eyebrow mb-5">{loading ? "Searching" : `${count} home${count === 1 ? "" : "s"} available`}</p>
+        <h1 className="serif text-6xl leading-none text-[#13372d] md:text-8xl">
+          Browse <span className="acc">homes</span>
+        </h1>
+        <p className="mt-8 max-w-xl text-[17px] leading-8 text-[#6b7a70]">
+          Verified listings across Nigeria, with the full cost shown before you call.
+        </p>
 
         <form
           onSubmit={(e) => { e.preventDefault(); setSearch(searchInput); }}
-          className="mt-6 flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 p-2 pl-4"
+          className="mt-12 grid grid-cols-2 gap-px border border-[#e4dccb] bg-[#e4dccb] lg:grid-cols-4"
         >
-          <Search size={20} className="text-[#19f5c0]" />
-          <input
-            value={searchInput}
-            onChange={(e) => setSearchInput(e.target.value)}
-            placeholder="Search by area, street or keyword"
-            className="flex-1 bg-transparent outline-none placeholder:text-white/50"
-          />
-          <button className="rounded-xl bg-[#19f5c0] px-6 py-3 font-semibold text-black">Search</button>
-        </form>
-
-        <div className="mt-6 grid gap-6 lg:grid-cols-[300px_1fr]">
-          {/* filters */}
-          <aside className="h-fit rounded-2xl border border-white/10 bg-white/5 p-5">
-            <div className="flex items-center justify-between">
-              <h2 className="text-lg font-bold">Filters</h2>
-              <button onClick={clearAll} className="text-sm text-[#19f5c0]">Clear all</button>
-            </div>
-
-            <p className={label}>Listing type</p>
-            <div className="grid grid-cols-2 rounded-xl border border-white/10 p-1">
+          <div className={cell}>
+            <p className="label">Listing type</p>
+            <div className="mt-2 flex gap-2">
               {(["rent", "sale"] as const).map((t) => (
-                <button key={t} onClick={() => setType(t)} className={`rounded-lg py-2 font-medium capitalize ${type === t ? "bg-[#19f5c0] text-black" : "text-white/70"}`}>{t}</button>
-              ))}
-            </div>
-
-            <p className={label}>Area</p>
-            <div className={state === "" ? "rounded-xl ring-2 ring-[#19f5c0]/60 animate-pulse" : ""}>
-              <select className="w-full rounded-xl border border-white/10 bg-[#0d1a19] px-4 py-3 outline-none" value={state} onChange={(e) => { setState(e.target.value); setArea(""); }}>
-              <option value="">All states</option>
-              {STATES.map((t) => <option key={t} value={t}>{t}</option>)}
-            </select>
-            </div>
-            {state === "" && <p className="mt-1 text-xs text-[#19f5c0]">New: pick a state to see homes in other cities</p>}
-            <select value={area} onChange={(e) => setArea(e.target.value)} className="w-full rounded-xl border border-white/10 bg-[#0d1a19] px-4 py-3 outline-none">
-              <option value="">All areas</option>
-              {(AREAS_BY_STATE[state] ?? []).map((a) => <option key={a} value={a}>{a}</option>)}
-            </select>
-
-            <p className={label}>Max yearly budget</p>
-            <input type="range" min={0} max={1000} step={1}
-              value={Math.round(1000 * Math.log(maxBudget / MIN[type]) / Math.log(MAX[type] / MIN[type]))}
-              onChange={(e) => { const v = +e.target.value; setMaxBudget(v >= 1000 ? MAX[type] : Math.round(MIN[type] * Math.pow(MAX[type] / MIN[type], v / 1000))); }}
-              className="w-full accent-[#19f5c0]" />
-            <div className="mt-1 flex justify-between text-sm font-semibold">
-              <span>{naira(MIN[type])}</span><span>Up to {naira(maxBudget)}</span>
-            </div>
-
-            <p className={label}>Bedrooms</p>
-            <div className="flex flex-wrap gap-2">
-              {BEDS.map((b) => (
-                <button key={b} onClick={() => setBeds(b)} className={`rounded-xl border px-4 py-2 text-sm ${beds === b ? "border-[#19f5c0] bg-[#19f5c0] font-semibold text-black" : "border-white/10 text-white/80"}`}>
-                  {b === 0 ? "Any" : `${b}+`}
+                <button
+                  type="button"
+                  key={t}
+                  onClick={() => setType(t)}
+                  className={`h-10 flex-1 text-[12px] font-medium uppercase tracking-[0.18em] ${type === t ? "bg-[#13372d] text-[#f3ede0]" : "text-[#6b7a70]"}`}
+                >
+                  {t}
                 </button>
               ))}
             </div>
+          </div>
 
-            <label className="mt-5 flex cursor-pointer items-center gap-2 text-xs uppercase tracking-wider text-white/60">
-              <input type="checkbox" checked={onlyVerified} onChange={(e) => setOnlyVerified(e.target.checked)} className="h-4 w-4 accent-[#19f5c0]" />
-              Verified agents only
-            </label>
-          </aside>
+          <div className={cell}>
+            <p className="label">State</p>
+            <select className={sel} value={state} onChange={(e) => { setState(e.target.value); setArea(""); }}>
+              <option value="">All states</option>
+              {STATES.map((t) => <option key={t} value={t}>{t}</option>)}
+            </select>
+          </div>
 
-          {/* results */}
-          <section>
-            <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-xl font-bold">{loading ? "Searching..." : `${shown.length} home${shown.length === 1 ? "" : "s"} found`}</h2>
-              <select value={sort} onChange={(e) => setSort(e.target.value)} className="rounded-xl border border-white/10 bg-[#0d1a19] px-4 py-2 outline-none">
-                <option value="newest">Newest</option>
-                <option value="low">Price: low to high</option>
-                <option value="high">Price: high to low</option>
-              </select>
-            </div>
+          <div className={cell}>
+            <p className="label">Area</p>
+            <select className={sel} value={area} onChange={(e) => setArea(e.target.value)}>
+              <option value="">All areas</option>
+              {(AREAS_BY_STATE[state] ?? []).map((a) => <option key={a} value={a}>{a}</option>)}
+            </select>
+          </div>
 
-            {favMsg && <p className="mb-4 text-sm text-[#19f5c0]">{favMsg}</p>}
+          <div className={cell}>
+            <p className="label">Keyword</p>
+            <input className={`${sel} placeholder:text-[#8a958d]`} value={searchInput} onChange={(e) => setSearchInput(e.target.value)} placeholder="Area, street or keyword" />
+          </div>
 
-            {err && <p className="mb-4 rounded-xl border border-red-500/40 bg-red-500/10 p-4 text-sm text-red-300">{err}</p>}
+          <div className={cell}>
+            <p className="label">Max yearly budget</p>
+            <p className="mt-1 text-[16px] text-[#1a2b24]">Up to {naira(maxBudget)}</p>
+            <input
+              type="range" min={0} max={1000} step={1} value={slider}
+              onChange={(e) => { const v = +e.target.value; setMaxBudget(v >= 1000 ? MAX[type] : Math.round(MIN[type] * Math.pow(MAX[type] / MIN[type], v / 1000))); }}
+              className="mt-1 w-full accent-[#13372d]"
+            />
+          </div>
 
-            {!loading && shown.length === 0 && (
-              <div className="rounded-2xl border border-white/10 bg-white/5 p-10 text-center text-white/60">
-                No homes match yet. Try widening your filters.
-              </div>
-            )}
+          <div className={cell}>
+            <p className="label">Bedrooms</p>
+            <select className={sel} value={beds} onChange={(e) => setBeds(+e.target.value)}>
+              {BEDS.map((b) => <option key={b} value={b}>{b === 0 ? "Any" : `${b}+`}</option>)}
+            </select>
+          </div>
 
-            <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-              {shown.map((l) => {
-                const photo = [...(l.listing_photos ?? [])].sort((a: any, b: any) => a.position - b.position)[0];
-                const total = Number(l.price_per_year) + Number(l.agent_fee) + Number(l.legal_fee) + Number(l.agreement_fee);
-                return (
-                  <Link key={l.id} href={`/listing/${l.id}`} onClick={(e) => { if (authReady && !userId) { e.preventDefault(); router.push("/?tab=register"); } }} className="overflow-hidden rounded-2xl border border-white/10 bg-[#0d1a19] transition hover:border-[#19f5c0]/50">
-                    <div className="relative h-48 bg-gradient-to-br from-[#0f4d44] to-[#0a1f2e]">
-                      {photo && (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={photo.image_url} alt={l.title} className="h-full w-full object-cover" />
-                      )}
-                      <span className="absolute left-3 top-3 rounded-lg bg-black/70 px-3 py-1 text-xs font-semibold">For {l.type}</span>
-                      <button onClick={(e) => toggleFav(e, l.id)} className="absolute right-3 top-3 grid h-10 w-10 place-items-center rounded-full bg-black/60"><Heart size={18} className={favs.has(l.id) ? "fill-[#19f5c0] text-[#19f5c0]" : ""} /></button>
-                      {l.profiles?.is_verified && (
-                        <span className="absolute bottom-3 left-3 flex items-center gap-1 rounded-lg bg-[#19f5c0] px-3 py-1 text-xs font-semibold text-black"><Check size={14} /> Verified agent</span>
-                      )}
-                    </div>
-                    <div className="p-4">
-                      <p className="text-2xl font-extrabold">{naira(l.price_per_year)}<span className="ml-1 text-sm font-normal text-white/60">{l.type === "rent" ? "/ year" : ""}</span></p>
-                      <p className="text-xs text-[#19f5c0]">Total move-in: ≈ {naira(total)}</p>
-                      <p className="mt-2 font-semibold">{l.title}</p>
-                      <p className="text-sm text-white/50">{[l.address_note, l.area].filter(Boolean).join(", ")}</p>
-                      <div className="mt-3 flex gap-4 border-t border-white/10 pt-3 text-sm text-white/70">
-                        <span><b className="text-white">{l.bedrooms ?? "-"}</b> bed</span>
-                        <span><b className="text-white">{l.bathrooms ?? "-"}</b> bath</span>
-                      </div>
-                    </div>
-                  </Link>
-                );
-              })}
-            </div>
-          </section>
+          <div className={cell}>
+            <p className="label">Verified only</p>
+            <button type="button" onClick={() => setOnlyVerified(!onlyVerified)} className="mt-1 text-[16px] text-[#1a2b24]">
+              {onlyVerified ? "On" : "Off"}
+            </button>
+          </div>
+
+          <button className="btn-dark col-span-2 min-h-[76px] lg:col-span-1">Search</button>
+        </form>
+
+        <div className="mt-14 flex items-center justify-between gap-6">
+          <h2 className="serif text-[28px] text-[#13372d]">
+            {loading ? "Searching..." : `${count} home${count === 1 ? "" : "s"}`}
+            <button onClick={clearAll} className="label ml-6 border-b border-[#6b7a70] pb-0.5 align-middle">Clear filters</button>
+          </h2>
+          <label className="label flex items-center gap-2 border-b border-[#13372d] pb-1 text-[#13372d]">
+            Sort
+            <select value={sort} onChange={(e) => setSort(e.target.value)} className="bg-transparent uppercase tracking-[0.12em] outline-none">
+              <option value="newest">Newest</option>
+              <option value="low">Price: low to high</option>
+              <option value="high">Price: high to low</option>
+            </select>
+          </label>
         </div>
-      </main>
-      <Footer />
-    </div>
+
+        {err && <p className="mt-6 border border-[#a4472f]/40 bg-[#a4472f]/5 p-4 text-sm text-[#a4472f]">{err}</p>}
+
+        {!loading && count === 0 && (
+          <p className="py-20 text-center text-[#6b7a70]">No homes match yet. Try widening your filters.</p>
+        )}
+
+        <div className="mt-8 grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+          {shown.slice(0, limit).map((l) => (
+            <HomeCard
+              key={l.id}
+              l={l}
+              fav={favs.has(l.id)}
+              onFav={(e) => toggleFav(e, l.id)}
+              onClick={(e) => { if (authReady && !userId) { e.preventDefault(); router.push("/login?tab=register"); } }}
+            />
+          ))}
+        </div>
+
+        {shown.length > limit && (
+          <div className="mt-16 text-center">
+            <button onClick={() => setLimit(limit + PAGE)} className="btn-line inline-block border-[#13372d] px-10 py-5 !text-[#13372d]" style={{ borderColor: "#13372d" }}>
+              Load more homes
+            </button>
+          </div>
+        )}
+      </div>
+    </Light>
   );
 }

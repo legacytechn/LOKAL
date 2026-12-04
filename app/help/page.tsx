@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Search, Plus, Minus, AlertTriangle } from "lucide-react";
-import Shell from "@/components/Shell";
+import { Plus, Minus } from "lucide-react";
+import Light from "@/components/light/Page";
 
 const CATS = ["All", "House seekers", "Agents", "Safety"] as const;
 const FAQS = [
@@ -33,47 +33,68 @@ export default function Help() {
   const shown = FAQS.filter((f) => (cat === "All" || f.c === cat) && (f.q + f.a).toLowerCase().includes(q.toLowerCase()));
 
   return (
-    <Shell>
-      <h1 className="text-5xl font-extrabold">How can we <span className="text-[#19f5c0]">help</span>?</h1>
-      <p className="mt-3 text-white/60">Answers to common questions, plus tips to keep you safe from scams.</p>
+    <Light>
+      <div className="wrap pb-28 pt-6">
+        <p className="eyebrow mb-5">Help centre</p>
+        <h1 className="serif text-6xl leading-none text-[#13372d] md:text-8xl">
+          How can we <span className="acc">help?</span>
+        </h1>
+        <p className="mt-8 text-[17px] text-[#6b7a70]">Answers to common questions, and tips to keep you safe from scams.</p>
 
-      <div className="mt-8 flex max-w-2xl items-center gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-3">
-        <Search size={18} className="text-white/50" />
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder='Search for help, e.g. "caution deposit"' className="flex-1 bg-transparent outline-none placeholder:text-white/50" />
-      </div>
+        <input
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder="Search for help, for example “caution deposit”"
+          className="field mt-12 h-16 w-full max-w-[820px] rounded-[3px] px-7 text-[16px] placeholder:text-[#8a958d]"
+        />
 
-      <div className="mt-5 flex flex-wrap gap-3">
-        {CATS.map((c) => (
-          <button key={c} onClick={() => setCat(c)} className={`rounded-xl border px-5 py-2 text-sm ${cat === c ? "border-[#19f5c0] bg-[#19f5c0] font-semibold text-black" : "border-white/10 text-white/80"}`}>{c}</button>
-        ))}
-      </div>
-
-      <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_380px]">
-        <div className="space-y-3">
-          {shown.length === 0 && <p className="rounded-2xl border border-white/10 bg-white/5 p-8 text-center text-white/60">Nothing found. Try the <Link href="/contact" className="text-[#19f5c0]">Contact page</Link>.</p>}
-          {shown.map((f) => {
-            const isOpen = open === f.q;
-            return (
-              <div key={f.q} className="rounded-2xl border border-white/10 bg-[#0d1a19] p-5">
-                <button onClick={() => setOpen(isOpen ? null : f.q)} className="flex w-full items-center justify-between gap-4 text-left text-lg font-semibold">
-                  {f.q}{isOpen ? <Minus size={18} className="shrink-0 text-[#19f5c0]" /> : <Plus size={18} className="shrink-0 text-[#19f5c0]" />}
-                </button>
-                {isOpen && <p className="mt-3 leading-relaxed text-white/70">{f.a}</p>}
-              </div>
-            );
-          })}
+        <div className="mt-12 flex gap-9 border-b border-[#e0d8c6]">
+          {CATS.map((c) => (
+            <button
+              key={c}
+              onClick={() => setCat(c)}
+              className={`-mb-px pb-4 text-[12px] font-medium uppercase tracking-[0.18em] ${cat === c ? "border-b-2 border-[#13372d] text-[#13372d]" : "text-[#6b7a70] hover:text-[#13372d]"}`}
+            >
+              {c}
+            </button>
+          ))}
         </div>
 
-        <aside className="h-fit rounded-2xl border border-amber-400/40 bg-amber-400/5 p-6">
-          <h2 className="flex items-center gap-2 text-xl font-bold text-amber-300"><AlertTriangle size={20} /> Avoid rental scams</h2>
-          <ol className="mt-4 space-y-3">
-            {TIPS.map((t, i) => (
-              <li key={t} className="flex gap-3 text-sm text-white/80"><span className="font-bold text-amber-300">{i + 1}</span>{t}</li>
-            ))}
-          </ol>
-          <Link href="/browse" className="mt-5 flex h-12 items-center justify-center rounded-xl border border-white/15">Report a listing</Link>
-        </aside>
+        <div className="mt-10 grid gap-14 lg:grid-cols-[1fr_480px]">
+          <div>
+            {shown.length === 0 && (
+              <p className="py-10 text-[#6b7a70]">
+                Nothing found. Try the <Link href="/contact" className="border-b border-[#13372d] text-[#13372d]">Contact page</Link>.
+              </p>
+            )}
+            {shown.map((f) => {
+              const isOpen = open === f.q;
+              return (
+                <div key={f.q} className="border-b border-[#e0d8c6]">
+                  <button onClick={() => setOpen(isOpen ? null : f.q)} className="flex w-full items-center justify-between gap-6 py-7 text-left">
+                    <span className="serif text-[26px] leading-tight text-[#13372d]">{f.q}</span>
+                    {isOpen ? <Minus size={16} className="shrink-0 text-[#3d6b50]" /> : <Plus size={16} className="shrink-0 text-[#3d6b50]" />}
+                  </button>
+                  {isOpen && <p className="-mt-2 mb-8 max-w-[640px] text-[16px] leading-8 text-[#4a5a50]">{f.a}</p>}
+                </div>
+              );
+            })}
+          </div>
+
+          <aside className="h-fit bg-[#13372d] p-12 text-[#f3ede0]">
+            <h2 className="serif text-[38px] leading-tight">Avoid rental scams</h2>
+            <ol className="mt-8 border-t border-[#f3ede0]/20">
+              {TIPS.map((t, i) => (
+                <li key={t} className="flex gap-6 border-b border-[#f3ede0]/20 py-5 text-[15px] leading-6 text-[#e6e0d0]">
+                  <span className="serif w-3 text-[18px] text-[#9db8a4]">{i + 1}</span>
+                  {t}
+                </li>
+              ))}
+            </ol>
+            <Link href="/browse" className="btn-line mt-10 flex h-[60px] items-center justify-center rounded-[3px]">Report a listing</Link>
+          </aside>
+        </div>
       </div>
-    </Shell>
+    </Light>
   );
 }

@@ -7,12 +7,12 @@ import { useMe } from "@/lib/useMe";
 const USER_TIPS: Record<string, string> = {
   "/browse": "Filter by state, area, budget and bedrooms. Tap the heart on a home to save it.",
   "/saved": "Every home you save with the heart shows up here.",
-  "/messages": "Your chats with agents live here. One tick means sent, blue double ticks mean read.",
+  "/messages": "Your chats with agents live here. Each message shows Sent, then Seen once it is read.",
   "/profile": "Add a profile picture and update your details here.",
 };
 const AGENT_TIPS: Record<string, string> = {
   "/dashboard": "This is your dashboard. Add new listings and edit or remove existing ones.",
-  "/messages": "Chats with house seekers live here. Blue double ticks mean your message was read.",
+  "/messages": "Chats with house seekers live here. Your messages show Seen once they are read.",
   "/profile": "Add a profile picture here, and get verified to earn the Verified badge.",
 };
 
@@ -41,9 +41,9 @@ export default function PageTip() {
   };
 
   return (
-    <div className="fixed inset-x-4 bottom-4 z-[90] mx-auto max-w-md rounded-2xl border border-[#19f5c0]/40 bg-[#0d1a19] p-4 text-white shadow-2xl">
-      <p className="text-sm text-white/80">{tip}</p>
-      <button onClick={close} className="mt-3 rounded-lg bg-[#19f5c0] px-4 py-1.5 text-sm font-semibold text-black">Got it</button>
+    <div className="fixed inset-x-4 bottom-4 z-[90] mx-auto max-w-md border border-[#e4dccb] bg-[#faf7ef] p-5 text-[#1a2b24] shadow-2xl">
+      <p className="text-[14px] leading-6 text-[#4a5a50]">{tip}</p>
+      <button onClick={close} className="mt-4 bg-[#13372d] px-5 py-2 text-[11px] font-medium uppercase tracking-[0.18em] text-[#f3ede0]">Got it</button>
     </div>
   );
 }
