@@ -5,17 +5,17 @@ import { useMe } from "@/lib/useMe";
 
 const USER_STEPS = [
   { t: "Welcome to Abode NG", d: "Find verified homes with the total move-in cost shown upfront. Here is a quick look around." },
-  { t: "Home", d: "Browse homes by state, area, budget and bedrooms. Tap any home to see photos, fees and the agent." },
+  { t: "Browse", d: "Browse homes by state, area, budget and bedrooms. Tap any home to see photos, fees and the agent." },
   { t: "Saved", d: "Tap the heart on any home to save it, then find all your favourites here." },
-  { t: "Messages", d: "Chat with agents inside the app. You will see blue ticks once they have read your message." },
-  { t: "Profile", d: "Add a profile picture and update your details here." },
+  { t: "Messages", d: "Chat with agents inside the app. Each message shows Sent, then Seen once it has been read." },
+  { t: "Account", d: "Add a profile picture and update your details here." },
 ];
 
 const AGENT_STEPS = [
   { t: "Welcome to Abode NG", d: "List your properties and reach house seekers. Here is a quick look around." },
-  { t: "Home", d: "This is your dashboard. Add new listings, edit them and mark them taken." },
-  { t: "Messages", d: "Chat with house seekers inside the app. Blue ticks show when your message was read." },
-  { t: "Profile", d: "Add a profile picture, and get verified to earn the Verified badge on your listings." },
+  { t: "Dashboard", d: "This is your dashboard. Add new listings, edit them and mark them taken." },
+  { t: "Messages", d: "Chat with house seekers inside the app. Your messages show Seen once they have been read." },
+  { t: "Account", d: "Add a profile picture, and get verified to earn the Verified badge on your listings." },
 ];
 
 export default function WelcomeTour() {
@@ -40,14 +40,14 @@ export default function WelcomeTour() {
   };
 
   return (
-    <div className="fixed inset-0 z-[100] grid place-items-center bg-black/70 p-4">
-      <div className="w-full max-w-sm rounded-2xl border border-white/10 bg-[#0d1a19] p-6 text-white">
-        <p className="text-xs text-[#19f5c0]">{i + 1} of {steps.length}</p>
-        <h2 className="mt-2 text-2xl font-bold">{steps[i].t}</h2>
-        <p className="mt-3 text-white/70">{steps[i].d}</p>
-        <div className="mt-6 flex items-center justify-between">
-          <button onClick={close} className="text-sm text-white/50 hover:text-white">Skip</button>
-          <button onClick={() => (last ? close() : setI(i + 1))} className="rounded-lg bg-[#19f5c0] px-5 py-2 font-semibold text-black">
+    <div className="abode-light fixed inset-0 z-[100] grid place-items-center bg-[#13372d]/60 p-4" style={{ background: "rgba(19,55,45,0.6)" }}>
+      <div className="w-full max-w-md border border-[#e4dccb] bg-[#faf7ef] p-8 shadow-2xl">
+        <p className="eyebrow">{i + 1} of {steps.length}</p>
+        <h2 className="serif mt-4 text-[38px] leading-tight text-[#13372d]">{steps[i].t}</h2>
+        <p className="mt-4 text-[16px] leading-7 text-[#4a5a50]">{steps[i].d}</p>
+        <div className="mt-8 flex items-center justify-between">
+          <button onClick={close} className="label border-b border-[#6b7a70] pb-0.5">Skip</button>
+          <button onClick={() => (last ? close() : setI(i + 1))} className="btn-dark h-[52px] rounded-[3px] px-9">
             {last ? "Get started" : "Next"}
           </button>
         </div>

@@ -47,30 +47,30 @@ export default function GoogleOnboarding() {
   };
 
   const opt = (v: "user" | "agent", t: string, d: string) => (
-    <button type="button" onClick={() => setRole(v)} className={`w-full rounded-xl border p-4 text-left ${role === v ? "border-[#19f5c0] bg-[#19f5c0]/10" : "border-white/15"}`}>
-      <p className="font-semibold">{t}</p>
-      <p className="text-sm text-white/60">{d}</p>
+    <button type="button" onClick={() => setRole(v)} className={`w-full border bg-[#faf7ef] p-5 text-left ${role === v ? "border-2 border-[#13372d]" : "border-[#e4dccb]"}`}>
+      <p className="serif text-[22px] text-[#13372d]">{t}</p>
+      <p className="mt-1 text-[14px] text-[#6b7a70]">{d}</p>
     </button>
   );
 
   return (
-    <div className="fixed inset-0 z-[110] grid place-items-center bg-black/80 p-4">
-      <div className="w-full max-w-sm rounded-2xl border border-white/10 bg-[#0d1a19] p-6 text-white">
-        <h2 className="text-2xl font-bold">Welcome to Abode NG</h2>
-        <p className="mt-2 text-white/70">What would you like to register as?</p>
-        <div className="mt-4 space-y-3">
+    <div className="abode-light fixed inset-0 z-[110] grid place-items-center overflow-auto p-4" style={{ background: "rgba(19,55,45,0.7)" }}>
+      <div className="w-full max-w-md border border-[#e4dccb] bg-[#f3ede0] p-8 shadow-2xl">
+        <h2 className="serif text-[38px] leading-tight text-[#13372d]">Welcome to <span className="acc">Abode NG</span></h2>
+        <p className="mt-3 text-[16px] text-[#6b7a70]">What would you like to register as?</p>
+        <div className="mt-6 space-y-3">
           {opt("user", "House seeker", "Find homes to rent or buy")}
           {opt("agent", "Agent", "List properties and reach seekers")}
         </div>
         {role === "agent" && (
-          <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Phone number (optional, add later in Profile)" className="mt-4 h-12 w-full rounded-xl border border-white/15 bg-transparent px-4" />
+          <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Phone number (optional, add later in Account)" className="field mt-4 h-14 w-full rounded-[3px] px-5 placeholder:text-[#8a958d]" />
         )}
-        <label className="mt-4 flex items-start gap-2 text-sm text-white/70">
-          <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-1" />
-          <span>I agree to the <a href="/terms" target="_blank" className="text-[#19f5c0]">Terms of Service</a> and <a href="/privacy" target="_blank" className="text-[#19f5c0]">Privacy Policy</a></span>
+        <label className="mt-6 flex items-start gap-3 text-[14px] leading-6 text-[#4a5a50]">
+          <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-1 h-4 w-4 accent-[#13372d]" />
+          <span>I agree to the <a href="/terms" target="_blank" className="border-b border-[#13372d] text-[#13372d]">Terms of Service</a> and <a href="/privacy" target="_blank" className="border-b border-[#13372d] text-[#13372d]">Privacy Policy</a></span>
         </label>
-        {err && <p className="mt-3 text-sm text-red-400">{err}</p>}
-        <button disabled={busy} onClick={confirm} className="mt-5 h-12 w-full rounded-xl bg-[#19f5c0] font-semibold text-black disabled:opacity-60">
+        {err && <p className="mt-4 text-sm text-[#a4472f]">{err}</p>}
+        <button disabled={busy} onClick={confirm} className="btn-dark mt-6 h-[60px] w-full rounded-[3px] disabled:opacity-60">
           {busy ? "Saving..." : "Confirm and continue"}
         </button>
       </div>
