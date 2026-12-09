@@ -36,7 +36,7 @@ export default function NewListing() {
   function pickVideo(list: FileList | null) {
     const v = list?.[0];
     if (!v) return;
-    if (v.size > 100 * 1024 * 1024) { setVideo(null); return setMsg("Video is too big. Maximum is 100 MB."); }
+    if (v.size > 40 * 1024 * 1024) { setVideo(null); return setMsg("Video is too big. Maximum is 40 MB."); }
     const el = document.createElement("video");
     el.preload = "metadata";
     el.onloadedmetadata = () => {
