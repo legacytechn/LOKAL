@@ -36,12 +36,12 @@ export default function NewListing() {
   function pickVideo(list: FileList | null) {
     const v = list?.[0];
     if (!v) return;
-    if (v.size > 50 * 1024 * 1024) { setVideo(null); return setMsg("Video is too big. Maximum is 50 MB."); }
+    if (v.size > 100 * 1024 * 1024) { setVideo(null); return setMsg("Video is too big. Maximum is 100 MB."); }
     const el = document.createElement("video");
     el.preload = "metadata";
     el.onloadedmetadata = () => {
       URL.revokeObjectURL(el.src);
-      if (el.duration > 61) { setVideo(null); setMsg("Video is too long. Maximum is 60 seconds."); }
+      if (el.duration > 101) { setVideo(null); setMsg("Video is too long. Maximum is 1 minute 40 seconds."); }
       else { setMsg(""); setVideo(v); }
     };
     el.onerror = () => { setVideo(null); setMsg("Could not read that video. Try an MP4."); };
